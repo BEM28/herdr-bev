@@ -1,0 +1,7 @@
+.DS_Store
+# Written by Herdr into every mod folder on start
+gpui-kit.d.ts
+jsconfig.json
+__pycache__/
+# Simulator frames (screenshots of whatever ran on the device)
+mods/herdr-sim-screen/*.jpg

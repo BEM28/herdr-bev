@@ -1,0 +1,154 @@
+# BEV for Herdr
+
+**A small IDE inside [Herdr](https://herdr.dev): your AI agents, an editor, Source Control and a live phone
+simulator, in one dark green and lime workspace.**
+
+[Bahasa Indonesia](README.id.md)
+
+![BEV](preview.png)
+
+BEV is a Herdr layout. Your spaces sit on a timeline in the sidebar, each one showing the AI working in it as a
+little pixel pet. The work area holds your terminals plus an editor, a VS Code-style Source Control panel, a
+files tree with an IDE right-click menu, and the iOS Simulator or Android emulator.
+
+## Features
+
+- **Spaces timeline:**
+  - Every space shows its AI as a pet: a crab for Claude Code, a robot for Codex, a penguin for OpenCode, an
+    astronaut for Antigravity, a herald for Hermes, and a sheep for the rest. The pet types, waves when it needs
+    you, cheers when it's done and naps when idle.
+  - Status pills ("● 1 typing", "● 1 needs you") and a timeline stop that pulses while agents work.
+- **Editor** (⌘⇧E):
+  - Tabs, syntax colours, ⌘S to save, and a warning when a file changed on disk.
+  - **Format** with the project's own Prettier, or `dart format` for Flutter, by hand (⌥⇧F) or on every save.
+- **Files:**
+  - Click a file to open it in the editor.
+  - Right-click for New File, Rename, Move to Trash, Reveal in Finder, Open Terminal Here and Copy Path.
+  - In Flutter projects, also **Open iOS in Xcode** and **Open Android in Android Studio**.
+- **Source Control:**
+  - Switch or create branches, see staged and unstaged changes, and stage or unstage per file.
+  - Commit / Commit & Push / Amend.
+  - Discard with a confirmation step (new files go to the Trash).
+  - A commit graph with branch pills, which you can resize.
+- **Simulator** (⌘⇧S): pick, boot and use an iOS simulator or Android emulator right in the panel.
+- **All sessions:** click the "Bem Workspaces" title to reopen a past Claude Code, Codex or Gemini session of the
+  project.
+- **Look:** the Twicklr palette (near-black greens and one lime accent), Menlo for code and Geist for the
+  interface.
+
+## Install
+
+Ask your Herdr agent:
+
+> Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/BEM28/herdr-bev
+
+Or by hand:
+
+```sh
+git clone https://github.com/BEM28/herdr-bev
+cd herdr-bev
+cp layouts/bev.json layouts/bev.svg ~/.config/herdr-app/layouts/
+cp themes/bev.json ~/.config/herdr-app/themes/
+cp -R mods/* ~/.config/herdr-app/mods/
+herdr-app do layout.switch --name bev
+```
+
+Then merge [`keys.json`](keys.json) into `~/.config/herdr-app/keys.json`. Keep any shortcut you already use. If
+a mod folder with the same name already exists, don't overwrite it.
+
+To go back to another layout, press ⌘⇧L or pick one in Settings › Look.
+
+## Examples
+
+### Edit a Flutter project and run it on the simulator
+
+1. Open a terminal in your project (for example `~/code/my_app`) and press **⌘⇧E**. The editor opens with FILES
+   beside it.
+2. Click `lib/main.dart` in FILES. Change something, press **⌥⇧F** to run `dart format`, then **⌘S**.
+3. Press **⌘⇧S** and pick an **iPhone** in the device list (it boots if it's off). Then, in the terminal:
+
+   ```sh
+   flutter run
+   ```
+
+   The app appears in the panel. Tap, swipe and type on it with the mouse and keyboard.
+4. Need Xcode for signing? Right-click any file in FILES and choose **Open iOS in Xcode**.
+
+### Format TypeScript on every save
+
+Open a `.ts` file in the editor and click `format on save: off` in its status line. From then on every **⌘S**
+first runs the project's own Prettier with the project's `.prettierrc`. That's the copy in `node_modules/.bin`,
+or `npx prettier@3` when the project has none.
+
+### Start a feature branch
+
+1. Click **SOURCE CONTROL** in the tab bar, then the branch name next to its title (⎇ main ▾).
+2. Type `feature/login`, choose **Create new branch "feature/login"** and press **Enter**.
+3. To pick up a teammate's branch, choose it under **REMOTE BRANCHES**. BEV creates a local branch that tracks
+   it.
+
+If uncommitted changes would be overwritten, git refuses and the panel shows why. Nothing is lost.
+
+### Commit and push
+
+1. In **SOURCE CONTROL**, hover a file under CHANGES and click **+** to stage it, or click **+** on the CHANGES
+   header to stage everything.
+2. Type a message and press **Enter** to commit, or open the **▾** menu for **Commit & Push**. A new branch gets
+   its upstream automatically (`push -u origin HEAD`).
+
+### Throw away an experiment safely
+
+Hover a file under CHANGES and click **↺**, or use **Discard All Changes** on the header. BEV always asks first.
+Edited files go back to their last staged or committed version, staged changes are kept, and new files are
+moved to the macOS Trash instead of being deleted.
+
+### See what your agents are doing
+
+Start Claude Code in one space and Codex in another. The sidebar shows a crab and a robot. When one stops to
+ask you something, its timeline stop turns amber, the pet waves and "● 1 needs you" appears. Click the space to
+jump there.
+
+## Shortcuts
+
+| Shortcut | Where | What it does |
+|---|---|---|
+| ⌘⇧E | BEV | Open the editor for the focused terminal's folder |
+| ⌘⇧S | BEV | Show or hide the simulator panel |
+| ⌘S | Editor | Save (and format first when "format on save" is on) |
+| ⌥⇧F | Editor | Format the file |
+| ⌘W | Editor | Close the file (asks first if it has unsaved changes) |
+
+## Requirements
+
+- macOS and Herdr 0.1.21 or later.
+- `git`.
+- For formatting: Node (Prettier) and/or Flutter (`dart format`).
+- For the simulator: Xcode for iOS and/or the Android SDK with an emulator image built for your Mac's chip.
+- For All sessions: Python 3.
+
+## What it runs
+
+- **Programs:**
+  - `git` (Source Control)
+  - `npx prettier@3` and `dart format` (formatting)
+  - `open` and `pbcopy` (the FILES menu)
+  - `xcrun simctl` and `adb` (the simulator)
+  - `python3` (the session list)
+- **Network:**
+  - `npx prettier@3` downloads from npm the first time you format without a project Prettier.
+  - The simulator panel downloads `serve-sim` from npm the first time you show an iOS simulator.
+- **Telemetry:** none. BEV sends nothing anywhere and has no update checks.
+
+## How it's built
+
+[RECIPE.md](RECIPE.md) describes every part (sizes, colours, mods and behaviour), so an agent can rebuild BEV
+from scratch.
+
+## Credits
+
+BEV builds on [Pixel HQ](https://github.com/bnhan2710/pixel-hq) (MIT), [Herdr Sim](https://github.com/wobsoriano/herdr-sim)
+(MIT) and Herdr's own mods (Apache-2.0). Its look follows the Twicklr design system. See [NOTICE.md](NOTICE.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Parts from other projects keep their own licenses, listed in [NOTICE.md](NOTICE.md).

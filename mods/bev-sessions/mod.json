@@ -1,0 +1,9 @@
+{
+  "place": "none",
+  "title": "All sessions",
+  "overlay": {
+    "kind": "dialog",
+    "width": 380,
+    "height": 480
+  }
+}

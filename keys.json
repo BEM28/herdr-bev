@@ -1,0 +1,20 @@
+{
+  "layout:bev": {
+    "cmd-shift-s": "bev-tabs.herdr-sim",
+    "cmd-shift-e": "bev-tabs.editor"
+  },
+  "mod:bev-editor": {
+    "cmd-s": "bev-editor.save",
+    "cmd-w": "bev-editor.close",
+    "alt-shift-f": "bev-editor.format"
+  },
+  "global": {
+    "cmd-shift-s": {
+      "command": "pane.split",
+      "args": {
+        "direction": "right",
+        "mod": "herdr-sim"
+      }
+    }
+  }
+}
