@@ -511,10 +511,10 @@ export default class CompanyMusic extends View {
         .h(24)
         .items_center()
         .justify_center()
-        .children(box("#3a4834", "#263022", "#080a08"))
+        .children(box("#383838", "#262626", "#0a0a0a"))
         .text_size(13)
         .font_bold()
-        .text_color(atLimit ? "#7f8b77" : "#f1f6ea")
+        .text_color(atLimit ? "#7a7a7a" : "#f2f2f2")
         .tooltip(title)
         .when(!atLimit, (el) =>
           el.cursor_pointer().hover((s) => s.text_color("#ffffff"))
@@ -526,17 +526,17 @@ export default class CompanyMusic extends View {
       .flex_shrink_0()
       .gap(4)
       .items_center()
-      .child(div().text_size(8.5).font_bold().text_color("#a8b49f").child("VOL"))
+      .child(div().text_size(8.5).font_bold().text_color("#a3a3a3").child("VOL"))
       .child(button("−", -VOLUME_STEP, level === 0, "Decrease volume"))
       .child(
         h_flex()
           .gap(2)
           .children(Array.from({ length: 10 }, (_, index) =>
-            div().w(5).h(10).bg(level > index * VOLUME_STEP ? "#a2db36" : "#263022")
+            div().w(5).h(10).bg(level > index * VOLUME_STEP ? "#a2db36" : "#262626")
           ))
       )
       .child(button("+", VOLUME_STEP, level === 100, "Increase volume"))
-      .child(div().w(30).text_size(9.5).font_bold().text_color("#f1f6ea").child(`${level}%`));
+      .child(div().w(30).text_size(9.5).font_bold().text_color("#f2f2f2").child(`${level}%`));
   }
 
   async stop(cx) {
@@ -689,7 +689,7 @@ export default class CompanyMusic extends View {
       .size_full()
       .min_h(0)
       .relative()
-      .children(box("#3a4834", "#0f130e", "#080a08"))
+      .children(box("#383838", "#111111", "#0a0a0a"))
       .child(
         v_flex()
           .relative()
@@ -704,7 +704,7 @@ export default class CompanyMusic extends View {
               .w_full()
               .pb(6)
               .border_b(1)
-              .border_color("#263022")
+              .border_color("#262626")
               .items_center()
               .justify_between()
               .child(
@@ -717,12 +717,12 @@ export default class CompanyMusic extends View {
                     div()
                       .px(5)
                       .py(1)
-                      .bg("#263022")
+                      .bg("#262626")
                       .border_1()
-                      .border_color("#3a4834")
+                      .border_color("#383838")
                       .text_size(9)
                       .font_family(MONO)
-                      .text_color("#a8b49f")
+                      .text_color("#a3a3a3")
                       .child("AUDIO ONLY")
                   )
                   .when(missingPlayer, (el) =>
@@ -757,11 +757,11 @@ export default class CompanyMusic extends View {
                       .px(6)
                       .py(2)
                       .border_1()
-                      .border_color("#3a4834")
+                      .border_color("#383838")
                       .text_size(9.5)
                       .font_family(MONO)
                       .font_bold()
-                      .bg(isMusicHidden ? "#3a4834" : "#263022")
+                      .bg(isMusicHidden ? "#383838" : "#262626")
                       .text_color(isMusicHidden ? "#ffb938" : t.dim)
                       .hover((s) => s.bg(t.hover).text_color(t.foreground))
                       .tooltip(isMusicHidden ? "Show on status bar" : "Hide MusicBox from status bar")
@@ -791,7 +791,7 @@ export default class CompanyMusic extends View {
                       .pb(4)
                       .items_center()
                       .cursor_pointer()
-                      .children(box("#3a4834", "#263022", "#080a08"))
+                      .children(box("#383838", "#262626", "#0a0a0a"))
                       .hover((s) => s.text_color("#ffffff"))
                       .on_click(() => closeOverlay(props()?.overlay))
                       .child(
@@ -799,7 +799,7 @@ export default class CompanyMusic extends View {
                           .text_size(9.5)
                           .font_family(MONO)
                           .font_bold()
-                          .text_color("#a8b49f")
+                          .text_color("#a3a3a3")
                           .child("ESC"),
                       ),
                   )
@@ -837,9 +837,9 @@ export default class CompanyMusic extends View {
                   .px(7)
                   .flex()
                   .items_center()
-                  .bg("#080a08")
+                  .bg("#0a0a0a")
                   .border_1()
-                  .border_color("#263022")
+                  .border_color("#262626")
                   .child(Input.new(this.urlInput).font_family(MONO).text_size(11).size_full().text_color(t.foreground))
               )
               .child(
@@ -859,14 +859,14 @@ export default class CompanyMusic extends View {
                         .items_center()
                         .justify_center()
                         .cursor_pointer()
-                        .bg(active ? `${accent}22` : "#080a08")
+                        .bg(active ? `${accent}22` : "#0a0a0a")
                         .border_1()
-                        .border_color(active ? accent : "#263022")
+                        .border_color(active ? accent : "#262626")
                         .text_size(9.5)
                         .font_family(MONO)
                         .font_bold()
-                        .text_color(active ? accent : "#7f8b77")
-                        .hover((s) => s.text_color("#f1f6ea").border_color(accent))
+                        .text_color(active ? accent : "#7a7a7a")
+                        .hover((s) => s.text_color("#f2f2f2").border_color(accent))
                         .tooltip(src === "youtube" ? "YouTube" : "SoundCloud")
                         .on_click((_e, cx) => this.setSearchSource(src, cx))
                         .child(label);
@@ -882,20 +882,20 @@ export default class CompanyMusic extends View {
                   .flex_shrink_0()
                   .items_center()
                   .cursor_pointer()
-                  .children(box(actionDisabled ? "#3a4834" : "#a2db36", actionDisabled ? "#263022" : "#a2db36", "#080a08"))
+                  .children(box(actionDisabled ? "#383838" : "#a2db36", actionDisabled ? "#262626" : "#a2db36", "#0a0a0a"))
                   .hover((s) => s.opacity(0.88))
                   .on_click((_e, cx) => this.submitInput(cx))
                   .child(
                     h_flex()
                       .gap(5)
                       .items_center()
-                      .child(svg(`mods/bev-music/${this.searching || this.busy ? "hourglass" : isUrlInput || !inputVal ? "play" : "search"}.svg`).size(12).text_color(actionDisabled ? "#f1f6ea" : "#080a08"))
+                      .child(svg(`mods/bev-music/${this.searching || this.busy ? "hourglass" : isUrlInput || !inputVal ? "play" : "search"}.svg`).size(12).text_color(actionDisabled ? "#f2f2f2" : "#0a0a0a"))
                       .child(
                         div()
                           .font_bold()
                           .font_family(MONO)
                           .text_size(10)
-                          .text_color(actionDisabled ? "#f1f6ea" : "#080a08")
+                          .text_color(actionDisabled ? "#f2f2f2" : "#0a0a0a")
                           .child(actionLabel),
                       ),
                   ),
@@ -941,9 +941,9 @@ export default class CompanyMusic extends View {
                         b
                           .px(6)
                           .py(1)
-                          .bg("#263022")
+                          .bg("#262626")
                           .border_1()
-                          .border_color("#3a4834")
+                          .border_color("#383838")
                           .text_size(9.5)
                           .font_bold()
                           .text_color("#ffb938")
@@ -1020,9 +1020,9 @@ export default class CompanyMusic extends View {
                   .items_center()
                   .child(
                     h_flex().gap(6).items_center()
-                      .child(svg("mods/bev-music/dot.svg").size(11).text_color("#7f8b77"))
-                      .child(div().w(64).h(2).bg("#7f8b77"))
-                      .child(svg("mods/bev-music/dot.svg").size(11).text_color("#7f8b77"))
+                      .child(svg("mods/bev-music/dot.svg").size(11).text_color("#7a7a7a"))
+                      .child(div().w(64).h(2).bg("#7a7a7a"))
+                      .child(svg("mods/bev-music/dot.svg").size(11).text_color("#7a7a7a"))
                   )
               )
               .child(
@@ -1036,13 +1036,13 @@ export default class CompanyMusic extends View {
                       .px(6)
                       .py(1)
                       .border_1()
-                      .border_color(autoNext ? "#a2db36" : "#263022")
-                      .bg(autoNext ? "#a2db3622" : "#0f130e")
+                      .border_color(autoNext ? "#a2db36" : "#262626")
+                      .bg(autoNext ? "#a2db3622" : "#111111")
                       .text_size(8.5)
                       .font_family(MONO)
                       .font_bold()
-                      .text_color(autoNext ? "#a2db36" : "#7f8b77")
-                      .hover((s) => s.border_color("#a2db36").text_color("#f1f6ea"))
+                      .text_color(autoNext ? "#a2db36" : "#7a7a7a")
+                      .hover((s) => s.border_color("#a2db36").text_color("#f2f2f2"))
                       .tooltip(autoNext ? "Auto Next: ON · Automatically play next track when current ends" : "Auto Next: OFF · Stop when current track ends")
                       .on_click((_e, cx) => this.toggleAutoNext(cx))
                       .child(autoNext ? "AUTO NEXT: ON" : "AUTO NEXT: OFF")
@@ -1059,7 +1059,7 @@ export default class CompanyMusic extends View {
                           ? "#ffb938"
                           : isPaused
                           ? "#b49cff"
-                          : "#263022"
+                          : "#262626"
                       )
                       .text_size(8.5)
                       .font_family(MONO)
@@ -1071,7 +1071,7 @@ export default class CompanyMusic extends View {
                           ? "#ffb93822"
                           : isPaused
                           ? "#b49cff22"
-                          : "#0f130e"
+                          : "#111111"
                       )
                       .text_color(
                         isPlaying
@@ -1080,7 +1080,7 @@ export default class CompanyMusic extends View {
                           ? "#ffb938"
                           : isPaused
                           ? "#b49cff"
-                          : "#7f8b77"
+                          : "#7a7a7a"
                       )
                       .child(
                         h_flex().gap(4).items_center()
@@ -1095,7 +1095,7 @@ export default class CompanyMusic extends View {
               .w_full()
               .gap(1)
               .child(div().text_size(8.5).font_bold().font_family(MONO).text_color(isPlaying ? "#7ee787" : t.dim).child("AUDIO OUTPUT // DECK A"))
-              .child(div().font_bold().font_family(MONO).text_size(11.5).text_color(isPlaying ? "#7ee787" : "#f1f6ea").truncate().child(currentTitle))
+              .child(div().font_bold().font_family(MONO).text_size(11.5).text_color(isPlaying ? "#7ee787" : "#f2f2f2").truncate().child(currentTitle))
           )
           .child(
             v_flex()
@@ -1105,14 +1105,14 @@ export default class CompanyMusic extends View {
                 div()
                   .w_full()
                   .h(6)
-                  .bg("#080a08")
+                  .bg("#0a0a0a")
                   .border_1()
-                  .border_color("#263022")
+                  .border_color("#262626")
                   .overflow_hidden()
                   .child(
                     div()
                       .h_full()
-                      .bg(isPlaying ? "#7ee787" : "#7f8b77")
+                      .bg(isPlaying ? "#7ee787" : "#7a7a7a")
                       .w(`${Math.max(2, percent)}%`)
                   )
               )
@@ -1147,7 +1147,7 @@ export default class CompanyMusic extends View {
                           div()
                             .w(2)
                             .h(isPlaying ? h : 2)
-                            .bg(isPlaying ? (idx > 7 ? "#ff6170" : idx > 5 ? "#ffb938" : "#7ee787") : "#263022")
+                            .bg(isPlaying ? (idx > 7 ? "#ff6170" : idx > 5 ? "#ffb938" : "#7ee787") : "#262626")
                         )
                       )
                   )
@@ -1166,14 +1166,14 @@ export default class CompanyMusic extends View {
                     .px(8)
                     .items_center()
                     .cursor_pointer()
-                    .children(box("#3a4834", "#263022", "#080a08"))
+                    .children(box("#383838", "#262626", "#0a0a0a"))
                     .hover((s) => s.text_color("#ffffff"))
                     .tooltip("Previous track / station")
                     .on_click((_e, cx) => this.prev(cx))
                     .child(
                       h_flex().gap(4).items_center()
-                        .child(svg("mods/bev-music/prev.svg").size(11).text_color("#f1f6ea"))
-                        .child(div().text_size(9.5).font_family(MONO).font_bold().text_color("#f1f6ea").child("PREV")),
+                        .child(svg("mods/bev-music/prev.svg").size(11).text_color("#f2f2f2"))
+                        .child(div().text_size(9.5).font_family(MONO).font_bold().text_color("#f2f2f2").child("PREV")),
                     ),
                 ),
               )
@@ -1185,13 +1185,13 @@ export default class CompanyMusic extends View {
                     .px(9)
                     .items_center()
                     .cursor_pointer()
-                    .children(box("#3a4834", "#263022", "#080a08"))
+                    .children(box("#383838", "#262626", "#0a0a0a"))
                     .hover((s) => s.text_color("#ffffff"))
                     .on_click((_e, cx) => this.pause(cx))
                     .child(
                       h_flex().gap(4).items_center()
-                        .child(svg("mods/bev-music/pause.svg").size(11).text_color("#f1f6ea"))
-                        .child(div().text_size(9.5).font_family(MONO).font_bold().text_color("#f1f6ea").child("PAUSE")),
+                        .child(svg("mods/bev-music/pause.svg").size(11).text_color("#f2f2f2"))
+                        .child(div().text_size(9.5).font_family(MONO).font_bold().text_color("#f2f2f2").child("PAUSE")),
                     ),
                 ),
               )
@@ -1203,7 +1203,7 @@ export default class CompanyMusic extends View {
                     .px(9)
                     .items_center()
                     .cursor_pointer()
-                    .children(box("#7ee787", "#22362b", "#080a08"))
+                    .children(box("#7ee787", "#22362b", "#0a0a0a"))
                     .hover((s) => s.text_color("#ffffff"))
                     .on_click((_e, cx) => this.resume(cx))
                     .child(
@@ -1221,7 +1221,7 @@ export default class CompanyMusic extends View {
                     .px(9)
                     .items_center()
                     .cursor_pointer()
-                    .children(box("#ff6170", "#2a1620", "#080a08"))
+                    .children(box("#ff6170", "#2a1620", "#0a0a0a"))
                     .hover((s) => s.text_color("#ffffff"))
                     .on_click((_e, cx) => this.stop(cx))
                     .child(
@@ -1239,14 +1239,14 @@ export default class CompanyMusic extends View {
                     .px(8)
                     .items_center()
                     .cursor_pointer()
-                    .children(box("#3a4834", "#263022", "#080a08"))
+                    .children(box("#383838", "#262626", "#0a0a0a"))
                     .hover((s) => s.text_color("#ffffff"))
                     .tooltip("Next track / station")
                     .on_click((_e, cx) => this.next(cx))
                     .child(
                       h_flex().gap(4).items_center()
-                        .child(svg("mods/bev-music/next.svg").size(11).text_color("#f1f6ea"))
-                        .child(div().text_size(9.5).font_family(MONO).font_bold().text_color("#f1f6ea").child("NEXT")),
+                        .child(svg("mods/bev-music/next.svg").size(11).text_color("#f2f2f2"))
+                        .child(div().text_size(9.5).font_family(MONO).font_bold().text_color("#f2f2f2").child("NEXT")),
                     ),
                 ),
               )
@@ -1278,13 +1278,13 @@ export default class CompanyMusic extends View {
                     .cursor_pointer()
                     .px(5)
                     .py(1)
-                    .bg("#263022")
+                    .bg("#262626")
                     .border_1()
-                    .border_color("#3a4834")
+                    .border_color("#383838")
                     .text_size(9)
                     .font_family(MONO)
                     .font_bold()
-                    .text_color("#a8b49f")
+                    .text_color("#a3a3a3")
                     .hover((s) => s.bg(t.hover))
                     .on_click((_e, cx) => this.clearHistory(cx))
                     .child("× CLEAR")
@@ -1312,9 +1312,9 @@ export default class CompanyMusic extends View {
                       .gap(7)
                       .items_center()
                       .justify_between()
-                      .bg(active ? "#263022" : "#080a08")
+                      .bg(active ? "#262626" : "#0a0a0a")
                       .border_1()
-                      .border_color(active ? "#a2db36" : "#263022")
+                      .border_color(active ? "#a2db36" : "#262626")
                       .cursor_pointer()
                       .hover((s) => s.border_color("#a2db36"))
                       .on_click((_e, cx) => {
@@ -1367,13 +1367,13 @@ export default class CompanyMusic extends View {
                         div()
                           .px(5)
                           .py(1)
-                          .bg(active && isPlaying ? "#7ee78722" : "#0f130e")
+                          .bg(active && isPlaying ? "#7ee78722" : "#111111")
                           .border_1()
-                          .border_color(active && isPlaying ? "#7ee787" : "#263022")
+                          .border_color(active && isPlaying ? "#7ee787" : "#262626")
                           .text_size(8.5)
                           .font_family(MONO)
                           .font_bold()
-                          .text_color(active && isPlaying ? "#7ee787" : "#f1f6ea")
+                          .text_color(active && isPlaying ? "#7ee787" : "#f2f2f2")
                           .child(h_flex().gap(3).items_center().child(svg(`mods/bev-music/${active && isPlaying ? "dot" : "play"}.svg`).size(9)).child(div().child(active && isPlaying ? "PLAYING" : "PLAY")))
                       );
                   })
@@ -1411,11 +1411,11 @@ export default class CompanyMusic extends View {
                   .gap(8)
                   .items_center()
                   .justify_between()
-                  .bg(active ? "#263022" : "#080a08")
+                  .bg(active ? "#262626" : "#0a0a0a")
                   .border_1()
-                  .border_color(active ? "#a2db36" : "#263022")
+                  .border_color(active ? "#a2db36" : "#262626")
                   .cursor_pointer()
-                  .hover((s) => s.border_color(active ? "#a2db36" : "#7f8b77"))
+                  .hover((s) => s.border_color(active ? "#a2db36" : "#7a7a7a"))
                   .on_click((_e, cx) => this.play(p.url, p.title, cx))
                   .child(
                     h_flex()
@@ -1426,13 +1426,13 @@ export default class CompanyMusic extends View {
                         div()
                           .px(4)
                           .py(1)
-                          .bg(active ? "#a2db3633" : "#0f130e")
+                          .bg(active ? "#a2db3633" : "#111111")
                           .border_1()
-                          .border_color(active ? "#a2db36" : "#3a4834")
+                          .border_color(active ? "#a2db36" : "#383838")
                           .font_family(MONO)
                           .font_bold()
                           .text_size(8.5)
-                          .text_color(active ? "#a2db36" : "#a8b49f")
+                          .text_color(active ? "#a2db36" : "#a3a3a3")
                           .child(`0${idx + 1}`)
                       )
                       .when(active, (el) => el.child(svg("mods/bev-music/play.svg").size(10).text_color("#a2db36")))
@@ -1443,13 +1443,13 @@ export default class CompanyMusic extends View {
                     div()
                       .px(6)
                       .py(1.5)
-                      .bg(active ? "#a2db3622" : "#0f130e")
+                      .bg(active ? "#a2db3622" : "#111111")
                       .border_1()
-                      .border_color(active ? "#a2db36" : "#263022")
+                      .border_color(active ? "#a2db36" : "#262626")
                       .text_size(8.5)
                       .font_family(MONO)
                       .font_bold()
-                      .text_color(active ? "#a2db36" : "#7f8b77")
+                      .text_color(active ? "#a2db36" : "#7a7a7a")
                       .child(h_flex().gap(3).items_center().when(active && isPlaying, (el) => el.child(svg("mods/bev-music/dot.svg").size(9))).child(div().child(active && isPlaying ? "ON AIR" : p.tag)))
                   );
               })

@@ -75,10 +75,10 @@ function indentOf(text) {
 // The Twicklr code palette, every key the highlighter takes.
 function syntaxOf(_t) {
   return {
-    keyword: "#B49CFF", string: "#7EE787", "string.escape": "#FFD27A", comment: "#7F8B77", function: "#6FB3FF",
-    type: "#FFB938", number: "#FF8A8A", constant: "#4FD8FF", boolean: "#4FD8FF", variable: "#F1F6EA",
-    operator: "#A8B49F", punctuation: "#A8B49F",
-    heading: "#A2DB36", strong: "#F1F6EA", emphasis: "#CDBEFF", code: "#7EE787", quote: "#7F8B77", list: "#B49CFF", link: "#6FB3FF",
+    keyword: "#B49CFF", string: "#7EE787", "string.escape": "#FFD27A", comment: "#7A7A7A", function: "#6FB3FF",
+    type: "#FFB938", number: "#FF8A8A", constant: "#4FD8FF", boolean: "#4FD8FF", variable: "#F2F2F2",
+    operator: "#A3A3A3", punctuation: "#A3A3A3",
+    heading: "#A2DB36", strong: "#F2F2F2", emphasis: "#CDBEFF", code: "#7EE787", quote: "#7A7A7A", list: "#B49CFF", link: "#6FB3FF",
   };
 }
 

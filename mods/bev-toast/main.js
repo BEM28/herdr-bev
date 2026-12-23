@@ -41,16 +41,16 @@ export function resolveLevel(level, t = {}) {
 }
 
 export function resolveToastPalette(t = {}) {
-  const frame = opaqueHex(t?.dim, "#3a4834");
-  const shadow = opaqueHex(t?.chrome, "#080a08");
+  const frame = opaqueHex(t?.dim, "#383838");
+  const shadow = opaqueHex(t?.chrome, "#0a0a0a");
   return {
     frame,
-    fill: opaqueHex(t?.popover, "#0f130e"),
+    fill: opaqueHex(t?.popover, "#111111"),
     shadow,
     buttonFrame: frame,
-    buttonFill: opaqueHex(t?.raised, "#263022"),
+    buttonFill: opaqueHex(t?.raised, "#262626"),
     buttonShadow: shadow,
-    body: opaqueHex(t?.muted, "#a8b49f"),
+    body: opaqueHex(t?.muted, "#a3a3a3"),
     buttonHover: opaqueHex(t?.foreground, "#ffffff"),
     copied: opaqueHex(t?.ansi2, opaqueHex(t?.done, "#7ee787")),
     copy: opaqueHex(t?.accent, "#a2db36"),

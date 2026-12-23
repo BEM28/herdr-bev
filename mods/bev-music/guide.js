@@ -28,7 +28,7 @@ export function renderSetupGuide(self, t) {
         .h(22)
         .px(8)
         .items_center()
-        .children(box(isCopied ? "#7ee787" : "#3a4834", isCopied ? "#22362b" : "#263022", "#080a08"))
+        .children(box(isCopied ? "#7ee787" : "#383838", isCopied ? "#22362b" : "#262626", "#0a0a0a"))
         .cursor_pointer()
         .hover((s) => s.text_color("#ffffff"))
         .on_click((_e, cx) => {
@@ -47,7 +47,7 @@ export function renderSetupGuide(self, t) {
             .font_family(MONO)
             .font_bold()
             .text_size(9)
-            .text_color(isCopied ? "#7ee787" : "#f1f6ea")
+            .text_color(isCopied ? "#7ee787" : "#f2f2f2")
             .child(isCopied ? "COPIED" : label || "COPY"),
         );
     };
@@ -58,9 +58,9 @@ export function renderSetupGuide(self, t) {
         .items_center()
         .justify_between()
         .p(6)
-        .bg("#0f130e")
+        .bg("#111111")
         .border_1()
-        .border_color("#3a4834")
+        .border_color("#383838")
         .child(div().font_family(MONO).text_size(11).text_color("#7ee787").child(cmd))
         .child(copyBtn(cmd));
 
@@ -75,7 +75,7 @@ export function renderSetupGuide(self, t) {
       .size_full()
       .min_h(0)
       .relative()
-      .children(box("#3a4834", "#0f130e", "#080a08"))
+      .children(box("#383838", "#111111", "#0a0a0a"))
       .child(
         v_flex()
           .relative()
@@ -89,7 +89,7 @@ export function renderSetupGuide(self, t) {
               .w_full()
               .pb(6)
               .border_b(1)
-              .border_color("#263022")
+              .border_color("#262626")
               .items_center()
               .justify_between()
               .child(
@@ -100,7 +100,7 @@ export function renderSetupGuide(self, t) {
                   .child(
                     v_flex()
                       .gap(1)
-                      .child(div().font_family(MONO).font_bold().text_size(12).text_color("#f1f6ea").child("AUDIO ENGINE SETUP"))
+                      .child(div().font_family(MONO).font_bold().text_size(12).text_color("#f2f2f2").child("AUDIO ENGINE SETUP"))
                       .child(div().text_size(9.5).text_color(t.dim).child("Requires Python and either FFplay or MPV"))
                   )
               )
@@ -111,7 +111,7 @@ export function renderSetupGuide(self, t) {
                   .px(8)
                   .items_center()
                   .cursor_pointer()
-                  .children(box("#3a4834", "#263022", "#080a08"))
+                  .children(box("#383838", "#262626", "#0a0a0a"))
                   .hover((s) => s.text_color("#ffffff"))
                   .on_click(() => closeOverlay(props()?.overlay))
                   .child(
@@ -119,7 +119,7 @@ export function renderSetupGuide(self, t) {
                       .text_size(9.5)
                       .font_bold()
                       .font_family(MONO)
-                      .text_color("#a8b49f")
+                      .text_color("#a3a3a3")
                       .child("ESC"),
                   ),
               ),
@@ -128,9 +128,9 @@ export function renderSetupGuide(self, t) {
         h_flex()
           .w_full()
           .p(3)
-          .bg("#080a08")
+          .bg("#0a0a0a")
           .border_1()
-          .border_color("#263022")
+          .border_color("#262626")
           .gap(4)
           .child(
             h_flex()
@@ -138,7 +138,7 @@ export function renderSetupGuide(self, t) {
               .h(28)
               .items_center()
               .justify_center()
-              .when(isMac, (el) => el.bg("#263022").border_1().border_color("#b49cff"))
+              .when(isMac, (el) => el.bg("#262626").border_1().border_color("#b49cff"))
               .cursor_pointer()
               .text_size(11)
               .font_semibold()
@@ -155,7 +155,7 @@ export function renderSetupGuide(self, t) {
               .h(28)
               .items_center()
               .justify_center()
-              .when(isWindows, (el) => el.bg("#263022").border_1().border_color("#a2db36"))
+              .when(isWindows, (el) => el.bg("#262626").border_1().border_color("#a2db36"))
               .cursor_pointer()
               .text_size(11)
               .font_semibold()
@@ -172,7 +172,7 @@ export function renderSetupGuide(self, t) {
               .h(28)
               .items_center()
               .justify_center()
-              .when(isLinux, (el) => el.bg("#263022").border_1().border_color("#7ee787"))
+              .when(isLinux, (el) => el.bg("#262626").border_1().border_color("#7ee787"))
               .cursor_pointer()
               .text_size(11)
               .font_semibold()
@@ -189,9 +189,9 @@ export function renderSetupGuide(self, t) {
           .w_full()
           .flex_1()
           .p(12)
-          .bg("#080a08")
+          .bg("#0a0a0a")
           .border_1()
-          .border_color("#263022")
+          .border_color("#262626")
           .gap(10)
           .when(isWindows, (el) =>
             el
@@ -282,16 +282,16 @@ export function renderSetupGuide(self, t) {
                       .when(isCurrentOsTab && !setupBusy, (el) =>
                         el
                           .bg("#a2db36")
-                          .text_color("#080a08")
+                          .text_color("#0a0a0a")
                           .cursor_pointer()
                           .hover((s) => s.opacity(0.88))
                           .on_click((_e, cx) => self.runSetupCheck(true, cx))
                       )
                       .when(!isCurrentOsTab || setupBusy, (el) =>
                         el
-                          .bg("#263022")
+                          .bg("#262626")
                           .border_1()
-                          .border_color("#3a4834")
+                          .border_color("#383838")
                           .text_color(t.dim)
                           .when(!isCurrentOsTab, (button) => button.tooltip(`Switch to the ${detectedPlatform} tab to auto-install`))
                       )
@@ -310,19 +310,19 @@ export function renderSetupGuide(self, t) {
                       .px(9)
                       .when(isCurrentOsTab && !setupBusy, (el) =>
                         el
-                          .bg("#263022")
+                          .bg("#262626")
                           .border_1()
-                          .border_color("#3a4834")
-                          .text_color("#f1f6ea")
+                          .border_color("#383838")
+                          .text_color("#f2f2f2")
                           .cursor_pointer()
-                          .hover((s) => s.bg("#3a4834"))
+                          .hover((s) => s.bg("#383838"))
                           .on_click((_e, cx) => self.openTerminal(self.guideTab, cx))
                       )
                       .when(!isCurrentOsTab || setupBusy, (el) =>
                         el
                           .bg("#24273a")
                           .border_1()
-                          .border_color("#263022")
+                          .border_color("#262626")
                           .text_color(t.dim)
                       )
                       .flex()
@@ -336,17 +336,17 @@ export function renderSetupGuide(self, t) {
                       .id("music-setup-recheck")
                       .h(28)
                       .px(9)
-                      .bg("#263022")
+                      .bg("#262626")
                       .border_1()
-                      .border_color("#3a4834")
+                      .border_color("#383838")
                       .flex()
                       .items_center()
                       .text_size(11)
                       .font_semibold()
-                      .text_color(setupBusy ? t.dim : "#f1f6ea")
+                      .text_color(setupBusy ? t.dim : "#f2f2f2")
                       .when(!setupBusy, (el) =>
                         el.cursor_pointer()
-                          .hover((s) => s.bg("#3a4834"))
+                          .hover((s) => s.bg("#383838"))
                           .on_click((_e, cx) => self.runSetupCheck(false, cx)))
                       .child("🔄 Re-check")
                   )
@@ -356,7 +356,7 @@ export function renderSetupGuide(self, t) {
                   .px(6)
                   .py(4)
                   .border_1()
-                  .border_color("#263022")
+                  .border_color("#262626")
                   .text_size(10.5)
                   .font_family(MONO)
                   .text_color(t.dim)

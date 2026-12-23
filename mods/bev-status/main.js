@@ -305,7 +305,7 @@ export default class WorkspaceStatus extends View {
           
           .max_w(170)
           .cursor_pointer()
-          .bg("#263022")
+          .bg("#262626")
           .text_color("#ffb938")
           .tooltip(setup.msg || "Installing audio engine... · Click to view")
           .on_click(() => run("mod.open", { name: "bev-music" }))
@@ -338,9 +338,9 @@ export default class WorkspaceStatus extends View {
           .px(5)
           .py(2)
           
-          .bg("#0f130e")
+          .bg("#111111")
           .border_1()
-          .border_color("#263022")
+          .border_color("#262626")
           .on_mouse_down("right", (_e, cx) => {
             cx.stop_propagation();
             hideMusicBox(cx);

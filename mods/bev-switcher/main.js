@@ -163,7 +163,7 @@ export default class CompanySwitcher extends View {
       .size_full()
       .min_h(0)
       .relative()
-      .children(box("#3a4834", "#0f130e", "#080a08"))
+      .children(box("#383838", "#111111", "#0a0a0a"))
       .child(
         v_flex()
           .relative()
@@ -178,7 +178,7 @@ export default class CompanySwitcher extends View {
               .items_center()
               .justify_between()
               .border_b(1)
-              .border_color("#263022")
+              .border_color("#262626")
               .child(
                 h_flex()
                   .gap(8)
@@ -189,7 +189,7 @@ export default class CompanySwitcher extends View {
                       .font_family(MONO)
                       .text_size(12)
                       .font_bold()
-                      .text_color("#f1f6ea")
+                      .text_color("#f2f2f2")
                       .child("FLOOR SWITCHER // DIRECTORY"),
                   )
                   .child(
@@ -215,7 +215,7 @@ export default class CompanySwitcher extends View {
                   .items_center()
                   .justify_center()
                   .cursor_pointer()
-                  .children(box("#3a4834", "#263022", "#080a08"))
+                  .children(box("#383838", "#262626", "#0a0a0a"))
                   .hover((s) => s.text_color("#ffffff"))
                   .on_click(() => closeOverlay(props()?.overlay))
                   .child(
@@ -223,7 +223,7 @@ export default class CompanySwitcher extends View {
                       .font_family(MONO)
                       .text_size(9.5)
                       .font_bold()
-                      .text_color("#a8b49f")
+                      .text_color("#a3a3a3")
                       .child("ESC"),
                   ),
               ),
@@ -237,7 +237,7 @@ export default class CompanySwitcher extends View {
               .items_center()
               .bg("#0d0e15")
               .border_1()
-              .border_color("#263022")
+              .border_color("#262626")
               .child(div().font_family(MONO).font_bold().text_size(13).text_color("#a2db36").child(">"))
               .child(
                 Input.new(this.input)
@@ -245,7 +245,7 @@ export default class CompanySwitcher extends View {
                   .w_full()
                   .font_family(MONO)
                   .text_size(11.5)
-                  .text_color("#f1f6ea"),
+                  .text_color("#f2f2f2"),
               ),
           )
           .child(
@@ -271,9 +271,9 @@ export default class CompanySwitcher extends View {
                     .items_center()
                     .justify_between()
                     .cursor_pointer()
-                    .bg(isSel ? "#2a2b3d" : on ? "#0a0d09" : "#14141e")
+                    .bg(isSel ? "#2a2b3d" : on ? "#0c0c0c" : "#14141e")
                     .border_1()
-                    .border_color(isSel ? "#a2db36" : on ? "#3a4834" : "#161c14")
+                    .border_color(isSel ? "#a2db36" : on ? "#383838" : "#181818")
                     .hover((st) => st.bg("#2e3146"))
                     .on_click(() => {
                       run("space.select", { id: s.id });
@@ -289,13 +289,13 @@ export default class CompanySwitcher extends View {
                           div()
                             .px(5)
                             .py(1.5)
-                            .bg("#080a08")
+                            .bg("#0a0a0a")
                             .border_1()
-                            .border_color(isSel ? "#a2db36" : "#3a4834")
+                            .border_color(isSel ? "#a2db36" : "#383838")
                             .font_family(MONO)
                             .text_size(9.5)
                             .font_bold()
-                            .text_color(isSel ? "#a2db36" : "#a8b49f")
+                            .text_color(isSel ? "#a2db36" : "#a3a3a3")
                             .child(`F${i + 1}`)
                         )
                         .child(
@@ -310,7 +310,7 @@ export default class CompanySwitcher extends View {
                                     .font_family(MONO)
                                     .text_size(12)
                                     .font_bold()
-                                    .text_color(isSel ? "#a2db36" : "#f1f6ea")
+                                    .text_color(isSel ? "#a2db36" : "#f2f2f2")
                                     .child(s.name ?? "unnamed"),
                                 )
                                 .when(on, (ch) =>
@@ -333,7 +333,7 @@ export default class CompanySwitcher extends View {
                               div()
                                 .font_family(MONO)
                                 .text_size(9.5)
-                                .text_color("#7f8b77")
+                                .text_color("#7a7a7a")
                                 .child(s.folder ? s.folder.replace(/\/+$/, "").split("/").pop() : "~"),
                             ),
                         ),
@@ -352,7 +352,7 @@ export default class CompanySwitcher extends View {
                                 div()
                                   .font_family(MONO)
                                   .text_size(9.5)
-                                  .text_color("#a8b49f")
+                                  .text_color("#a3a3a3")
                                   .child(`${crew.length} ABOARD`),
                               ),
                           ),
@@ -361,13 +361,13 @@ export default class CompanySwitcher extends View {
                           div()
                             .px(5)
                             .py(1.5)
-                            .bg("#080a08")
+                            .bg("#0a0a0a")
                             .border_1()
-                            .border_color("#3a4834")
+                            .border_color("#383838")
                             .text_size(9)
                             .font_family(MONO)
                             .font_bold()
-                            .text_color("#a8b49f")
+                            .text_color("#a3a3a3")
                             .child(`ALT+${i + 1}`)
                         ),
                     );
@@ -381,10 +381,10 @@ export default class CompanySwitcher extends View {
               .items_center()
               .justify_between()
               .border_t(1)
-              .border_color("#263022")
+              .border_color("#262626")
               .font_family(MONO)
               .text_size(9)
-              .text_color("#7f8b77")
+              .text_color("#7a7a7a")
               .child("CTRL+` TO CYCLE · 1–9 TO JUMP · ENTER SELECT")
               .child("ESC CLOSE"),
           ),

@@ -175,7 +175,7 @@ export default class Menu extends View {
   render(cx) {
     const t = theme();
     const list = items(props(), this.git);
-    return div().relative().w_full().children(box("#3a4834", "#0f130e", "#080a08")).child(v_flex()
+    return div().relative().w_full().children(box("#383838", "#111111", "#0a0a0a")).child(v_flex()
       .relative()
       .id("menu")
       .track_focus(this.handle)

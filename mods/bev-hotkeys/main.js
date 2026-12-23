@@ -333,8 +333,8 @@ function fileEntries(raw) {
 }
 
 function badges(labels) {
-  if (!labels.length) return [div().font_family(MONO).text_size(11).text_color("#7f8b77").child("—")];
-  return labels.map(label => div().px(6).py(1.5).bg("#080a08").border_1().border_color("#3a4834")
+  if (!labels.length) return [div().font_family(MONO).text_size(11).text_color("#7a7a7a").child("—")];
+  return labels.map(label => div().px(6).py(1.5).bg("#0a0a0a").border_1().border_color("#383838")
     .text_size(9).font_bold().font_family(MONO).text_color("#a2db36").child(label));
 }
 
@@ -410,7 +410,7 @@ export default class CompanyHotkeys extends View {
       .size_full()
       .min_h(0)
       .relative()
-      .children(box("#3a4834", "#0f130e", "#080a08"))
+      .children(box("#383838", "#111111", "#0a0a0a"))
       .child(
         v_flex()
           .relative()
@@ -427,7 +427,7 @@ export default class CompanyHotkeys extends View {
               .items_center()
               .justify_between()
               .border_b(1)
-              .border_color("#263022")
+              .border_color("#262626")
               .child(
                 h_flex()
                   .gap(8)
@@ -437,7 +437,7 @@ export default class CompanyHotkeys extends View {
                     div()
                       .text_size(12)
                       .font_bold()
-                      .text_color("#f1f6ea")
+                      .text_color("#f2f2f2")
                       .child("HOTKEYS REFERENCE"),
                   )
                   .child(
@@ -462,7 +462,7 @@ export default class CompanyHotkeys extends View {
                   .items_center()
                   .justify_center()
                   .cursor_pointer()
-                  .children(box("#3a4834", "#263022", "#080a08"))
+                  .children(box("#383838", "#262626", "#0a0a0a"))
                   .hover((s) => s.text_color("#ffffff"))
                   .on_click((_e, _cx) => this.closeModal())
                   .child(
@@ -470,7 +470,7 @@ export default class CompanyHotkeys extends View {
                       .font_family(MONO)
                       .text_size(9.5)
                       .font_bold()
-                      .text_color("#a8b49f")
+                      .text_color("#a3a3a3")
                       .child("ESC"),
                   ),
               ),
@@ -490,14 +490,14 @@ export default class CompanyHotkeys extends View {
                 .gap(5)
                 .bg("#14141e")
                 .border_1()
-                .border_color("#161c14")
+                .border_color("#181818")
                 .child(
                   h_flex()
                     .px(8)
                     .py(3)
-                    .bg("#0a0d09")
+                    .bg("#0c0c0c")
                     .border_1()
-                    .border_color("#263022")
+                    .border_color("#262626")
                     .items_center()
                     .child(
                       div()
@@ -517,9 +517,9 @@ export default class CompanyHotkeys extends View {
                           .id(`hotkey-row-${catIdx}-${itemIdx}`)
                           .px(8)
                           .py(4)
-                          .bg("#0f130e")
+                          .bg("#111111")
                           .border_1()
-                          .border_color("#161c14")
+                          .border_color("#181818")
                           .items_center()
                           .justify_between()
                           .hover((s) => s.bg("#222334").border_color("#3b3e5b"))
@@ -533,14 +533,14 @@ export default class CompanyHotkeys extends View {
                                   .font_family(MONO)
                                   .text_size(11)
                                   .font_bold()
-                                  .text_color("#f1f6ea")
+                                  .text_color("#f2f2f2")
                                   .child(item.name),
                               )
                               .child(
                                 div()
                                   .font_family(MONO)
                                   .text_size(9)
-                                  .text_color("#7f8b77")
+                                  .text_color("#7a7a7a")
                                   .child(item.desc),
                               ),
                           )
@@ -564,10 +564,10 @@ export default class CompanyHotkeys extends View {
               .items_center()
               .justify_between()
               .border_t(1)
-              .border_color("#263022")
+              .border_color("#262626")
               .font_family(MONO)
               .text_size(9)
-              .text_color("#7f8b77")
+              .text_color("#7a7a7a")
               .child(footer)
               .child("ESC CLOSE"),
           ),

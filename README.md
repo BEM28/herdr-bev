@@ -1,7 +1,7 @@
 # BEV for Herdr
 
 **A small IDE inside [Herdr](https://herdr.dev): your AI agents, an editor, Source Control and a live phone
-simulator, in one dark green and lime workspace.**
+simulator, in one dark workspace with a single lime accent.**
 
 [Bahasa Indonesia](README.id.md)
 
@@ -20,10 +20,10 @@ files tree with an IDE right-click menu, and the iOS Simulator or Android emulat
   - Status pills ("● 1 typing", "● 1 needs you") and a timeline stop that pulses while agents work.
   - Each space's tabs hang under it as branches (├─ └─), with the AI's pet or the program's icon (shell, npm, editor…) and what the tab is doing
     ("typing", "needs you", "done"). Click a tab to go there, double-click to rename it, right-click for its
-    menu. The lime **+** next to a space's name opens a new tab in that space, and **▾ / ▸** folds its tabs away
+    menu. The **+** next to a space's name opens a new tab in that space, and **▾ / ▸** folds its tabs away
     (small) or shows them (expanded). There is no separate tab bar.
 - **Editor** (⌘⇧E):
-  - Tabs, syntax highlighting in the Twicklr palette (TypeScript, JavaScript, Dart, Swift, Kotlin, Python, Rust,
+  - Tabs, syntax highlighting (TypeScript, JavaScript, Dart, Swift, Kotlin, Python, Rust,
     Go, HTML/Svelte/Vue, CSS, JSON, YAML, Markdown, shell and more), ⌘S to save, and a warning when a file changed on disk.
   - **Markdown preview:** a `.md` file has **Code / Split / Preview** in the editor bar. Split shows the rendered
     page beside the code and follows your typing.
@@ -47,7 +47,7 @@ files tree with an IDE right-click menu, and the iOS Simulator or Android emulat
 - **All sessions:** click the "Bem Workspaces" title to reopen a past Claude Code, Codex or Gemini session of the
   project.
 - **Your own title:** right-click the title to rename it and the line under it. Enter saves, Esc cancels.
-- **Look:** the Twicklr palette (near-black greens and one lime accent), Menlo for code and Geist for the
+- **Look:** neutral near-black greys with one lime accent (Twicklr's lime and status colours), Menlo for code and Geist for the
   interface.
 
 ## Install

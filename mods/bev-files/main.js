@@ -374,7 +374,7 @@ export default class Files extends View {
       else {
         this.code?.release();
         this.code = EditorState.new({ language: "diff", readonly: true, value: body,
-          syntax: { keyword: "#B49CFF", string: "#7EE787", comment: "#7F8B77", function: "#6FB3FF", type: "#FFB938", number: "#FF8A8A", constant: "#4FD8FF" } });
+          syntax: { keyword: "#B49CFF", string: "#7EE787", comment: "#7A7A7A", function: "#6FB3FF", type: "#FFB938", number: "#FF8A8A", constant: "#4FD8FF" } });
       }
     };
     if (cx) cx.spawn(async (cx) => { await run(); cx.notify(); });
@@ -540,16 +540,16 @@ export default class Files extends View {
     const bare = props()?.bare === true;
     const ai = aiMode(), changed = ai && this.aiView === "changed" && !this.file;
     return v_flex().id("files").size_full().min_h(0).overflow_hidden().text_color(t.foreground).text_size(13)
-      .when(!bare, el => el.relative().children(box("#3a4834", "#0a0d09", "#080a08")))
+      .when(!bare, el => el.relative().children(box("#383838", "#0c0c0c", "#0a0a0a")))
       .child(h_flex().h(bare ? 32 : 42).flex_none().px(14).gap(8).items_center()
         .when(bare, el => el.text_size(12.5))
         .when(!bare, el => el.border_b(1).border_color(t.border))
         .when(Boolean(this.file), el => el.child(div().id("files-back").w(20).cursor_pointer().text_color(t.muted).on_click((_e, cx) => { this.show(null); cx.notify(); }).child(svg("mods/bev-files/chevron-left.svg").size(12).text_color(t.muted))))
         .child((bare ? div().font_medium() : div().font_semibold()).font_family("Menlo").child("FILES"))
-        .when(ai && !this.file, el => el.child(h_flex().flex_none().h(22).p(2).gap(2).rounded(6).bg("#0f130e").border_1().border_color(t.border)
+        .when(ai && !this.file, el => el.child(h_flex().flex_none().h(22).p(2).gap(2).rounded(6).bg("#111111").border_1().border_color(t.border)
           .children([["changed", "Changed"], ["all", "All"]].map(([id, text]) => div().id(`ai-view-${id}`).h(16).px(7).rounded(4).flex().items_center()
             .cursor_pointer().text_size(10.5).font_family("Menlo").font_bold()
-            .when(this.aiView === id, el => el.bg("#1c2a0e").text_color("#A2DB36"))
+            .when(this.aiView === id, el => el.bg("#1f1f1f").text_color("#A2DB36"))
             .when(this.aiView !== id, el => el.text_color(t.dim).hover(s => s.text_color(t.foreground)))
             .tooltip(id === "changed" ? "Files the AI changed, newest first" : "The whole folder")
             .on_click((_e, cx) => { this.aiView = id; localStorage.setItem("aiView", id); cx.notify(); })
@@ -571,7 +571,7 @@ export default class Files extends View {
         .when(Boolean(this.error) || !this.entries.get("")?.length, el => el.child(div().p(8).text_size(12).text_color(t.dim).child(this.error || (this.loading ? "Loading files…" : this.root ? "No files" : "No folder"))))
         .when(this.limited, el => el.child(div().p(8).text_size(11).text_color(t.dim).child("File list limited to 500 entries per folder and 5,000 total")))))
       .when(!this.file && !changed && Boolean(this.drag?.moved), el => el.child(h_flex().h(30).flex_none().px(12).gap(6).items_center().border_t(1).border_color(t.border)
-        .bg("#0f130e").text_size(11.5).font_family("Menlo")
+        .bg("#111111").text_size(11.5).font_family("Menlo")
         .child(div().flex_none().text_color(this.dropTo === null ? t.dim : t.accent).child(this.dropTo === null ? "Drop on a folder" : "Move"))
         .when(this.dropTo !== null, el => el.child(div().min_w(0).truncate().text_color(t.foreground)
           .child(`${this.drag.name} → ${this.dropTo || this.root?.split(/[\\/]/).pop() || "/"}`)))))

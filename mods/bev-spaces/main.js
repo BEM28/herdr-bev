@@ -51,7 +51,7 @@ const MONO = "Menlo";
 // A strong space color toned toward the layout's pale lavender, so frames and bars sit in the same soft palette.
 const soften = (c, k = 0.3) => {
   if (!/^#[0-9a-f]{6}$/i.test(c)) return c;
-  const [a, b] = [c, "#f1f6ea"].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+  const [a, b] = [c, "#f2f2f2"].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
   return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, "0")).join("");
 };
 const GUTTER = 22;
@@ -77,14 +77,14 @@ function rail(t, line, h, { stop = null, here = false, last = false, crew = [] }
   const end = last ? c : h;
   const color = blocked ? "#ffb938" : here ? line : null;
   const node = div().absolute().left(5).top(c - 5).size(10).rounded(5)
-    .bg(color ?? "#0f130e").border_2().border_color(color ?? "#3a4834");
+    .bg(color ?? "#111111").border_2().border_color(color ?? "#383838");
   return div().relative().w(GUTTER).h(h).flex_none()
-    .child(div().absolute().left(9).top(0).w(2).h(end).bg("#263022"))
+    .child(div().absolute().left(9).top(0).w(2).h(end).bg("#262626"))
     .when(stop === "station" && (blocked || working), (el) => el.child(div().absolute().left(1).top(c - 9).size(18).rounded(9)
       .bg((blocked ? "#ffb938" : "#a2db36") + "33")
       .loop("opacity", { from: 0.25, to: 1, period: blocked ? 800 : 1600, easing: "ease-in-out" })))
     .when(stop === "station", (el) => el.child(node))
-    .when(stop === "end", (el) => el.child(div().absolute().left(4).top(c - 6).size(12).rounded(6).border_1().border_dashed().border_color("#3a4834").bg(t.chrome)));
+    .when(stop === "end", (el) => el.child(div().absolute().left(4).top(c - 6).size(12).rounded(6).border_1().border_dashed().border_color("#383838").bg(t.chrome)));
 }
 
 // Tab names as the old tab bar gave them: drops a status glyph, keeps a leading bracket or quote.
@@ -403,7 +403,7 @@ export default class Spaces extends View {
       const bullet = h_flex().relative().size(18).flex_none().rounded(5).items_center().justify_center()
         .bg(line + "22").border_1().border_color(line + "55")
         .child(svg(`mods/bev-spaces/${m ? "server" : "monitor"}.svg`).size(11).text_color(line))
-        .when(!folded && !rebuilt && !login && (mine.length > 0 || !loading(m)), (el) => el.child(div().absolute().left(8).top(18).w(2).h(12).bg("#263022")));
+        .when(!folded && !rebuilt && !login && (mine.length > 0 || !loading(m)), (el) => el.child(div().absolute().left(8).top(18).w(2).h(12).bg("#262626")));
       const icon = svg(`mods/bev-spaces/${m ? "server" : "monitor"}.svg`).size(13).flex_none();
       const badge = div().absolute().right(-3).bottom(-2).size(6).border_1().border_color(t.chrome).bg(connected ? t.ansi2 : t.dim);
       const head = h_flex().relative().id(`machine-${m ?? "local"}`).h(collapsed ? 26 : 28).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().text_size(11).text_color(t.dim)
@@ -577,16 +577,16 @@ export default class Spaces extends View {
     const lead = pets[0];
     const tile = (lead
       ? h_flex().relative().size(34).flex_none().rounded(8).items_center().justify_center()
-          .bg("#161c14")
+          .bg("#181818")
           .tooltip(pets.map((q) => q.name).join(" · "))
           .child(petIn(lead, 32, 30))
       : h_flex().relative().size(34).flex_none().rounded(8).items_center().justify_center()
           .bg(hue + "1f")
           .child(div().font_bold().text_size(14).text_color(hue).child([...w.name][0]?.toUpperCase() ?? "?")))
       .when(pets.length > 1, (el) => el.child(h_flex().absolute().right(-6).bottom(-6).h(18).min_w(18).px(pets.length > 2 ? 2 : 0).gap(1)
-        .rounded(9).items_center().justify_center().bg("#0f130e")
+        .rounded(9).items_center().justify_center().bg("#111111")
         .child(petIn(pets[1], 16, 15))
-        .when(pets.length > 2, (el) => el.child(div().text_size(8.5).font_bold().text_color("#a8b49f").child(`+${pets.length - 2}`)))));
+        .when(pets.length > 2, (el) => el.child(div().text_size(8.5).font_bold().text_color("#a3a3a3").child(`+${pets.length - 2}`)))));
     const activeTab = (w.tabs ?? []).find((t) => t.active) ?? w.tabs?.[0];
     const ps = panes();
     const leadPane = ps.find((p) => p.tab === activeTab?.id && p.terminal) ?? ps.find((p) => (w.tabs ?? []).some((t) => t.id === p.tab) && p.terminal);
@@ -608,7 +608,7 @@ export default class Spaces extends View {
       ...(blocked > 0 ? [chip(`${blocked} needs you`, "#ffb938", true)] : []),
       ...(working > 0 ? [chip(`${working} typing`, "#a2db36")] : []),
       ...(done > 0 ? [chip(`${done} shipped`, "#7ee787")] : []),
-      ...(idle > 0 ? [chip(`${idle} idle`, "#7f8b77")] : []),
+      ...(idle > 0 ? [chip(`${idle} idle`, "#7a7a7a")] : []),
     ];
     const glyph = div().relative().w(8).h(10).flex_none().children([[0, 0, 2, 2], [0, 8, 2, 2], [5, 2, 2, 2], [0, 2, 1, 6], [1, 4, 5, 1]].map(([x, y, w2, h2]) => div().absolute().left(x).top(y).w(w2).h(h2).bg(t.dim)));
     return h_flex().size_full().gap(10).items_center().px(4)
@@ -702,7 +702,7 @@ export default class Spaces extends View {
     const n = (w.tabs ?? []).length;
     return h_flex().id(`space-fold-${w.id}`).h(22).min_w(22).px(folded ? 5 : 0).gap(3).flex_none().rounded(6)
       .items_center().justify_center().cursor_pointer().text_size(10).font_family(MONO).text_color(t.dim)
-      .hover((s) => s.bg("#1f281c").text_color(t.foreground))
+      .hover((s) => s.bg("#212121").text_color(t.foreground))
       .tooltip(folded ? `Show ${n} ${n === 1 ? "tab" : "tabs"}` : "Hide tabs")
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_mouse_up("left", (_e, cx) => cx.stop_propagation())
@@ -722,8 +722,8 @@ export default class Spaces extends View {
   // The icon of a tab that runs no AI: the editor and simulator get their own, a program its Herdr icon
   // (npm, node, git, flutter…, a terminal for a shell), in lime while it is the open tab.
   tabIcon(lead, program, here, t) {
-    const tint = here ? "#a2db36" : "#a8b49f";
-    const mine = lead?.mod === "bev-editor" ? ["code", "#b49cff"] : lead?.mod === "herdr-sim" ? ["smartphone", "#4fd8ff"] : lead?.mod ? ["code", "#7f8b77"] : null;
+    const tint = here ? "#a2db36" : "#a3a3a3";
+    const mine = lead?.mod === "bev-editor" ? ["code", "#b49cff"] : lead?.mod === "herdr-sim" ? ["smartphone", "#4fd8ff"] : lead?.mod ? ["code", "#7a7a7a"] : null;
     if (mine) return svg(`mods/bev-spaces/${mine[0]}.svg`).size(12).text_color(here ? "#a2db36" : mine[1]);
     if (program?.icon && !program.tint) return image(program.icon).size(12);
     return svg(program?.icon ?? "mods/bev-spaces/terminal.svg").size(12).text_color(tint);
@@ -732,8 +732,8 @@ export default class Spaces extends View {
   // A lime + on a space: the new-tab menu (Terminal, agents, worktree…) for that space.
   addButton(w, t) {
     return h_flex().id(`space-add-${w.id}`).size(22).flex_none().rounded(6).items_center().justify_center()
-      .bg("#161c14").border_1().border_color("#263022").cursor_pointer()
-      .hover((s) => s.bg("#1f281c").border_color("#3a4834"))
+      .bg("#181818").border_1().border_color("#262626").cursor_pointer()
+      .hover((s) => s.bg("#212121").border_color("#a2db36"))
       .tooltip(`New tab in ${w.name}`)
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_mouse_up("left", (_e, cx) => cx.stop_propagation())
@@ -742,7 +742,7 @@ export default class Spaces extends View {
         if (!w.active) run("space.select", { id: w.id });
         openOverlay({ mod: "bev-new-menu", kind: "popup", frame: "none", width: 250, height: 512, props: { space: w.id } });
       })
-      .child(plus(t.accent));
+      .child(plus("#a3a3a3"));
   }
 
   // The tabs of a space, one branch each (├─ └─): the AI's pet in its mood (a dot for a plain
@@ -753,7 +753,7 @@ export default class Spaces extends View {
     if (!this.shown.has(w.id) || !tabs.length || this.tabsFolded.has(w.id)) return [];
     const ps = panes();
     const deep = tree ? 14 : 0;
-    const edge = "#3a4834";
+    const edge = "#383838";
     return tabs.map((c, k) => {
       const last = k === tabs.length - 1;
       const lead = ps.find((p) => p.tab === c.id && p.program?.agent) ?? ps.find((p) => p.tab === c.id);
@@ -767,7 +767,7 @@ export default class Spaces extends View {
         ? div().relative().size(h).flex_none().overflow_hidden()
             .child(div().absolute().top(0).left(Math.round(h / 2 - duckWidth(h) * DUCK_CENTER)).w(duckWidth(h)).h(h)
               .child(duckMood(mood(status ?? "idle"), h, { species })))
-        : h_flex().size(h).flex_none().items_center().justify_center().rounded(5).bg("#161c14")
+        : h_flex().size(h).flex_none().items_center().justify_center().rounded(5).bg("#181818")
             .child(this.tabIcon(lead, program, here, t));
       const chip = (text, color, pulse) => {
         const dot = div().size(5).flex_none().rounded(3).bg(color);
@@ -789,7 +789,7 @@ export default class Spaces extends View {
         .child(div().absolute().left(4 + deep).top(TAB_ROW / 2).w(9).h(1).bg(edge));
       return h_flex().id(`space-tab-${c.id}`).relative().h(TAB_ROW).flex_none().px(8).items_center().rounded(6)
         .cursor_pointer()
-        .when(here, (el) => el.bg("#161c14"))
+        .when(here, (el) => el.bg("#181818"))
         .when(!here, (el) => el.hover((s) => s.bg(t.hover)))
         .on_mouse_down("left", (e, cx) => {
           cx.stop_propagation();

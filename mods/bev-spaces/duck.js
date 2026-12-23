@@ -277,7 +277,7 @@ export function duckMood(m, height, { still = false, species = "crab", pace = 1 
     props = motion(sparks, "opacity", { from: 0.2, to: 1, period: 420, easing: "ease-in-out" });
   } else if (rest) {
     if (urging) {
-      const ALARM = "#ffb938", DARK = "#0f130e", BELL = "#ffb938", LEG = "#b5593b";
+      const ALARM = "#ffb938", DARK = "#111111", BELL = "#ffb938", LEG = "#b5593b";
       const clockBody = [
         rect(-84, 120, 52, 48, ALARM),
         rect(-78, 114, 40, 60, ALARM),
@@ -289,7 +289,7 @@ export function duckMood(m, height, { still = false, species = "crab", pace = 1 
         rect(-82, 96, 10, 6, ALARM),
         rect(-38, 102, 18, 10, BELL),
         rect(-34, 96, 10, 6, ALARM),
-        rect(-62, 100, 12, 8, "#f1f6ea"),
+        rect(-62, 100, 12, 8, "#f2f2f2"),
         rect(-82, 172, 8, 14, LEG),
         rect(-34, 172, 8, 14, LEG),
       ];
@@ -312,7 +312,7 @@ export function duckMood(m, height, { still = false, species = "crab", pace = 1 
       const zzz = motion(
         div().absolute().left(0).top(0).w(px(1)).h(px(1)).children([
           ...z(-72, 84, 16, "#a2db36"),
-          ...z(-52, 54, 22, "#f1f6ea"),
+          ...z(-52, 54, 22, "#f2f2f2"),
           ...z(-28, 20, 28, "#a2db36"),
         ]),
         "top", { from: px(0), to: px(-16), period: 1800, easing: "ease-out" }

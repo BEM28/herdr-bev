@@ -310,7 +310,7 @@ export default class Worktree extends View {
         .px(12)
         .justify_center()
         .cursor_pointer()
-        .when(on, (el) => el.children(box("#a2db36", "#223354", "#080a08")))
+        .when(on, (el) => el.children(box("#a2db36", "#223354", "#0a0a0a")))
         .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
         .on_click(() => this.open(c))
         .child(
@@ -325,7 +325,7 @@ export default class Worktree extends View {
         .child(div().truncate().text_size(11.5).text_color(t.dim).child(tilde(c.path, this.userHome ?? "")));
     };
     const count = rows.length === all.length ? `${all.length} checkouts` : `${rows.length}/${all.length} checkouts`;
-    return div().relative().size_full().children(box("#3a4834", "#0f130e", "#080a08")).child(v_flex()
+    return div().relative().size_full().children(box("#383838", "#111111", "#0a0a0a")).child(v_flex()
       .relative()
       .id("worktree")
       .track_focus(this.handle)
@@ -340,7 +340,7 @@ export default class Worktree extends View {
       .when(Boolean(this.error), (el) => el.child(div().text_color(t.blocked).child(this.error)))
       .when(Boolean(r && this.list), (el) =>
         el
-          .child(div().relative().h(34).flex().items_center().children(box(this.inputFocused ? "#a2db36" : "#3a4834", "#080a08", "#080a08")).child(Input.new(this.input).flex_1().h_full().px(10).bg("#00000000").text_color(t.foreground)))
+          .child(div().relative().h(34).flex().items_center().children(box(this.inputFocused ? "#a2db36" : "#383838", "#0a0a0a", "#0a0a0a")).child(Input.new(this.input).flex_1().h_full().px(10).bg("#00000000").text_color(t.foreground)))
           .child(
             div()
               .relative()
@@ -378,7 +378,7 @@ export default class Worktree extends View {
               : `Closes the space and deletes ${tilde(r.top, this.userHome)}. The branch stays.`
             : `A new space on a checkout in ${tilde(this.root, this.userHome)}/${r.name}/. A branch that exists is checked out; a new one starts from here.`;
     const blocked = !r || (remove && !r.linked);
-    return div().relative().size_full().children(box("#3a4834", "#0f130e", "#080a08")).child(v_flex()
+    return div().relative().size_full().children(box("#383838", "#111111", "#0a0a0a")).child(v_flex()
       .relative()
       .id("worktree")
       .track_focus(this.handle)
@@ -393,7 +393,7 @@ export default class Worktree extends View {
       .when(remove && this.unpushed.length > 0, (el) => el.child(div().text_color(t.blocked).child(`Submodule ${this.unpushed.join(", ")} has commits that aren't pushed anywhere: they will be lost.`)))
       .when(!remove && !blocked, (el) =>
         el.child(
-          div().relative().h(34).flex().items_center().children(box(this.inputFocused ? "#a2db36" : "#3a4834", "#080a08", "#080a08"))
+          div().relative().h(34).flex().items_center().children(box(this.inputFocused ? "#a2db36" : "#383838", "#0a0a0a", "#0a0a0a"))
             .child(Input.new(this.input).flex_1().h_full().px(10).bg("#00000000").text_color(t.foreground)),
         ),
       )

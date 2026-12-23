@@ -169,14 +169,14 @@ export default class MachineAdd extends View {
   logoutCard(t, m) {
     const command = `sudo loginctl enable-linger -- ${shellArg(m.logout_linger_user ?? "<user>")}`;
     return v_flex().id(`ma-logout-${m.name}`).relative().mx(10).mb(8).p(16).gap(8)
-      .children(box("#ff6170", "#2a1620", "#080a08"))
+      .children(box("#ff6170", "#2a1620", "#0a0a0a"))
       .child(div().text_size(12.8).font_semibold().text_color(t.foreground).child(`Agents on ${m.name} stop when you disconnect`))
       .child(div().text_size(12.5).line_height("18px").text_color(t.muted)
         .child("The server ends your programs when your last login closes, for example when your laptop sleeps."))
       .child(div().text_size(12.5).text_color(t.muted).child(`Run this on ${m.name} once:`))
       .child(h_flex().gap(8).items_center()
         .child(div().flex_1().min_w(0).text_size(12).text_color(t.foreground).child(command))
-        .child(div().id(`ma-logout-copy-${m.name}`).relative().px(12).py(5).children(box("#3a4834", "#263022", "#080a08")).text_color(t.foreground)
+        .child(div().id(`ma-logout-copy-${m.name}`).relative().px(12).py(5).children(box("#383838", "#262626", "#0a0a0a")).text_color(t.foreground)
           .text_size(12).cursor_pointer()
           .on_click((_e, cx) => { cx.write_to_clipboard(command); this.copiedCommand = command; cx.notify(); })
           .child(this.copiedCommand === command ? "Copied" : "Copy")));
@@ -190,7 +190,7 @@ export default class MachineAdd extends View {
       .mb(8)
       .p(16)
       .gap(8)
-      .children(box("#ff6170", "#2a1620", "#080a08"))
+      .children(box("#ff6170", "#2a1620", "#0a0a0a"))
       .child(div().text_size(12.8).font_semibold().text_color(t.foreground).child(`${mac.name} is a Mac: allow its folders once`))
       .child(
         div()
@@ -199,7 +199,7 @@ export default class MachineAdd extends View {
           .text_color(t.muted)
           .child("macOS asks on the Mac's own screen before an agent reads Desktop, Documents or Downloads, and waits until someone answers. Give herdr-core Full Disk Access there and it never asks again: in the list, press + and pick this file:"),
       )
-      .child(div().relative().px(10).py(5).children(box("#3a4834", "#080a08", "#080a08")).text_size(12).text_color(t.foreground).child(mac.core))
+      .child(div().relative().px(10).py(5).children(box("#383838", "#0a0a0a", "#0a0a0a")).text_size(12).text_color(t.foreground).child(mac.core))
       .child(
         h_flex()
           .gap(8)
@@ -212,7 +212,7 @@ export default class MachineAdd extends View {
               .px(16)
               .flex()
               .items_center()
-              .children(box("#a2db36", "#a2db36", "#080a08"))
+              .children(box("#a2db36", "#a2db36", "#0a0a0a"))
               .text_color(t.solid_foreground)
               .text_size(12)
               .font_medium()
@@ -243,7 +243,7 @@ export default class MachineAdd extends View {
     return v_flex().gap(5)
       .child(div().text_size(12).text_color(t.blocked).child(TextView.html(`ma-message-${target}`, `<span>${text}</span>`).selectable(true)))
       .when(this.pending.has(target), (el) => el.child(h_flex().child(div()
-        .id(`ma-copy-${target}`).relative().px(12).py(5).children(box("#3a4834", "#263022", "#080a08")).text_color(t.foreground)
+        .id(`ma-copy-${target}`).relative().px(12).py(5).children(box("#383838", "#262626", "#0a0a0a")).text_color(t.foreground)
         .text_size(12).cursor_pointer()
         .on_click((_e, cx) => { cx.write_to_clipboard(command); this.copiedCommand = command; cx.notify(); })
         .child(this.copiedCommand === command ? "Copied" : "Copy"))));
@@ -264,7 +264,7 @@ export default class MachineAdd extends View {
               .h(28)
               .flex()
               .items_center()
-              .children(box("#3a4834", "#263022", "#080a08"))
+              .children(box("#383838", "#262626", "#0a0a0a"))
               .text_size(12)
               .font_medium()
               .cursor_pointer()
@@ -295,7 +295,7 @@ export default class MachineAdd extends View {
   render() {
     const t = theme();
     const hosts = this.hosts ?? [];
-    return div().relative().w_full().children(box("#3a4834", "#0f130e", "#080a08")).child(v_flex()
+    return div().relative().w_full().children(box("#383838", "#111111", "#0a0a0a")).child(v_flex()
       .relative()
       .id("machine-add")
       .track_focus(this.handle)
@@ -304,7 +304,7 @@ export default class MachineAdd extends View {
       .min_h(0)
       .p(22)
       .text_color(t.foreground)
-      .child(h_flex().items_center().child(div().flex_1().text_size(15).font_semibold().child("Add a machine")).child(div().id("ma-esc").relative().px(9).py(4).children(box("#3a4834", "#0f130e", "#080a08")).text_size(11).text_color(t.dim).cursor_pointer().hover((s) => s.text_color(t.foreground)).on_click(() => this.close()).child("Esc")))
+      .child(h_flex().items_center().child(div().flex_1().text_size(15).font_semibold().child("Add a machine")).child(div().id("ma-esc").relative().px(9).py(4).children(box("#383838", "#111111", "#0a0a0a")).text_size(11).text_color(t.dim).cursor_pointer().hover((s) => s.text_color(t.foreground)).on_click(() => this.close()).child("Esc")))
       .child(
         div()
           .pt(6)
@@ -334,7 +334,7 @@ export default class MachineAdd extends View {
         h_flex()
           .gap(8)
           .child(
-            div().relative().flex_1().h(36).flex().items_center().children(box(this.inputFocused ? "#a2db36" : "#3a4834", "#080a08", "#080a08"))
+            div().relative().flex_1().h(36).flex().items_center().children(box(this.inputFocused ? "#a2db36" : "#383838", "#0a0a0a", "#0a0a0a"))
               .child(Input.new(this.input).flex_1().h_full().px(10).bg("#00000000").text_size(13).text_color(t.foreground)),
           )
           .child(
@@ -345,7 +345,7 @@ export default class MachineAdd extends View {
               .px(18)
               .flex()
               .items_center()
-              .children(box("#a2db36", "#a2db36", "#080a08"))
+              .children(box("#a2db36", "#a2db36", "#0a0a0a"))
               .text_color(t.solid_foreground)
               .text_size(12.5)
               .font_medium()

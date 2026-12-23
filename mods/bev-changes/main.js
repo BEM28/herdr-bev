@@ -97,9 +97,9 @@ const WORKTREE = { M: "M", D: "D", T: "M", A: "A" };
 // A file icon tinted by its kind.
 const EXT_COLOR = {
   dart: "#4fd8ff", yaml: "#b49cff", yml: "#b49cff", json: "#ffb938", swift: "#ff8a5b", kt: "#b49cff", java: "#ff8a5b",
-  ts: "#6fb3ff", tsx: "#6fb3ff", js: "#ffd27a", jsx: "#ffd27a", mjs: "#ffd27a", md: "#a8b49f", py: "#6fb3ff", rs: "#ff8a5b",
-  go: "#4fd8ff", html: "#ff8a5b", css: "#6fb3ff", scss: "#ff8ad8", sh: "#7ee787", lock: "#7f8b77", xcconfig: "#7f8b77",
-  pbxproj: "#6fb3ff", gradle: "#7ee787", plist: "#a8b49f", toml: "#a8b49f", svg: "#ffb938", png: "#b49cff", jpg: "#b49cff",
+  ts: "#6fb3ff", tsx: "#6fb3ff", js: "#ffd27a", jsx: "#ffd27a", mjs: "#ffd27a", md: "#a3a3a3", py: "#6fb3ff", rs: "#ff8a5b",
+  go: "#4fd8ff", html: "#ff8a5b", css: "#6fb3ff", scss: "#ff8ad8", sh: "#7ee787", lock: "#7a7a7a", xcconfig: "#7a7a7a",
+  pbxproj: "#6fb3ff", gradle: "#7ee787", plist: "#a3a3a3", toml: "#a3a3a3", svg: "#ffb938", png: "#b49cff", jpg: "#b49cff",
 };
 const extOf = (path) => { const b = path.split("/").pop().toLowerCase(), i = b.lastIndexOf("."); return i > 0 ? b.slice(i + 1) : ""; };
 
@@ -606,9 +606,9 @@ export default class Changes extends View {
       .on_click((_e, cx) => this.toggleCommit(c, cx))
       .tooltip(`${c.hash} · ${c.author} · ${c.when ?? ""}\n${c.subject}\nClick to see the files it changed`)
       .child(div().relative().w(22).h_full().flex_none()
-        .child(div().absolute().left(10).w(2).top(i === 0 ? 11 : 0).bottom(i === n - 1 ? 11 : 0).bg("#5e9e1b"))
+        .child(div().absolute().left(10).w(2).top(i === 0 ? 11 : 0).bottom(i === n - 1 ? 11 : 0).bg("#4a4a4a"))
         .child(div().absolute().left(6).top(7).size(10).rounded(5)
-          .when(head, (e) => e.bg("#0a0d09").border_2().border_color("#a2db36"))
+          .when(head, (e) => e.bg("#0c0c0c").border_2().border_color("#a2db36"))
           .when(!head, (e) => e.bg("#a2db36"))))
       .child(div().flex_shrink(1).min_w(0).truncate().text_size(12).when(head, (e) => e.font_bold()).text_color(t.foreground).child(c.subject))
       .children(refs.map((r) => this.pill(r, t)))
@@ -618,11 +618,11 @@ export default class Changes extends View {
   // Under an expanded commit: its message, who and when, and the files it changed (click one for its diff).
   commitDetail(c, last, t) {
     const d = this.details?.get(c.full);
-    const lane = (h) => div().relative().w(22).flex_none().h(h).when(!last, (e) => e.child(div().absolute().left(10).w(2).top(0).bottom(0).bg("#5e9e1b")));
+    const lane = (h) => div().relative().w(22).flex_none().h(h).when(!last, (e) => e.child(div().absolute().left(10).w(2).top(0).bottom(0).bg("#4a4a4a")));
     const rows = [];
     const msg = d?.message ?? c.subject;
     const extra = msg.split("\n").slice(1).join("\n").trim();
-    rows.push(h_flex().flex_none().items_start().bg("#0f130e")
+    rows.push(h_flex().flex_none().items_start().bg("#111111")
       .child(lane(extra ? 56 : 38).self_stretch())
       .child(v_flex().flex_1().min_w(0).py(4).pr(8).gap(2)
         .child(div().text_size(11).text_color(t.dim).font_family(MONO).child(`${c.author} · ${c.when ?? ""} · ${c.hash}`))
@@ -633,7 +633,7 @@ export default class Changes extends View {
       const parts = f.path.split("/"), name = parts.pop(), dir = parts.join("/");
       const sel = this.open?.commit === c.full && this.open.path === f.path;
       const gone = f.code === "D";
-      rows.push(h_flex().id(`cf-${c.hash}-${f.path}`).h(22).flex_none().pr(6).gap(6).items_center().cursor_pointer().bg("#0f130e")
+      rows.push(h_flex().id(`cf-${c.hash}-${f.path}`).h(22).flex_none().pr(6).gap(6).items_center().cursor_pointer().bg("#111111")
         .when(sel, (e) => e.bg(t.selected)).hover((s) => s.bg(t.hover))
         .on_click((_e, cx) => this.pickCommitFile(c, f, cx))
         .tooltip(`${f.path} · ${STATUS_TIP[f.code] ?? f.code} in ${c.hash}`)

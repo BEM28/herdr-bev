@@ -1,7 +1,7 @@
 # BEV untuk Herdr
 
 **IDE kecil di dalam [Herdr](https://herdr.dev): agent AI, editor, Source Control dan simulator HP, dalam satu
-workspace hijau gelap dan lime.**
+workspace gelap dengan satu aksen lime.**
 
 [English](README.md)
 
@@ -20,10 +20,10 @@ FILES dengan menu klik kanan ala IDE, serta iOS Simulator atau Android emulator.
   - Pill status ("● 1 typing", "● 1 needs you") dan titik timeline yang berdenyut saat agent bekerja.
   - Tab tiap space bercabang di bawahnya (├─ └─), dengan pet AI-nya atau ikon programnya (shell, npm, editor…) dan apa yang sedang dikerjakan tab itu
     ("typing", "needs you", "done"). Klik tab untuk pindah ke sana, klik dua kali untuk mengganti namanya,
-    klik kanan untuk menunya. Tombol **+** lime di sebelah nama space membuka tab baru di space itu, dan **▾ / ▸**
+    klik kanan untuk menunya. Tombol **+** di sebelah nama space membuka tab baru di space itu, dan **▾ / ▸**
     melipat tab-tabnya (small) atau menampilkannya (expand). Tidak ada tab bar terpisah.
 - **Editor** (⌘⇧E):
-  - Tab file, syntax highlighting dengan palet Twicklr (TypeScript, JavaScript, Dart, Swift, Kotlin, Python, Rust,
+  - Tab file, syntax highlighting (TypeScript, JavaScript, Dart, Swift, Kotlin, Python, Rust,
     Go, HTML/Svelte/Vue, CSS, JSON, YAML, Markdown, shell dan lainnya), ⌘S untuk simpan, dan peringatan kalau file berubah di disk.
   - **Preview Markdown:** file `.md` punya **Code / Split / Preview** di bar editor. Split menampilkan hasil
     render di samping kodenya dan ikut berubah saat Anda mengetik.
@@ -48,7 +48,7 @@ FILES dengan menu klik kanan ala IDE, serta iOS Simulator atau Android emulator.
 - **All sessions:** klik judul "Bem Workspaces" untuk membuka lagi session Claude Code, Codex atau Gemini dari
   project itu.
 - **Judul sendiri:** klik kanan judul untuk mengganti namanya dan baris di bawahnya. Enter menyimpan, Esc batal.
-- **Tampilan:** palet Twicklr (hijau hampir hitam dengan satu aksen lime), Menlo untuk kode dan Geist untuk
+- **Tampilan:** abu-abu gelap netral dengan satu aksen lime (warna lime dan status dari Twicklr), Menlo untuk kode dan Geist untuk
   antarmuka.
 
 ## Pasang

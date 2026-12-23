@@ -8,7 +8,7 @@ export function renderInstallProgress(self, setup) {
     .w_full()
     .truncate()
     .text_size(10)
-    .text_color("#a8b49f")
+    .text_color("#a3a3a3")
     .tooltip(text || "Waiting for installer output…")
     .child(text || "Waiting for installer output…");
 }

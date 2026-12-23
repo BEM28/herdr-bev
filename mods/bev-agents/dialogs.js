@@ -11,7 +11,7 @@ export function sortMenu(self, t) {
   return div()
     .relative()
     .w(200)
-    .children(box("#3a4834", "#0f130e", "#080a08"))
+    .children(box("#383838", "#111111", "#0a0a0a"))
     .child(
       v_flex()
         .relative()
@@ -24,7 +24,7 @@ export function sortMenu(self, t) {
             .pt(2)
             .pb(4)
             .border_b(1)
-            .border_color("#263022")
+            .border_color("#262626")
             .justify_between()
             .items_center()
             .child(div().font_bold().text_size(10).text_color(t.dim).child("SORT AGENTS"))
@@ -36,10 +36,10 @@ export function sortMenu(self, t) {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .children(box("#3a4834", "#263022", "#080a08"))
+                .children(box("#383838", "#262626", "#0a0a0a"))
                 .hover((s) => s.text_color("#ffffff"))
                 .on_click(() => closeOverlay(props().overlay))
-                .child(div().font_family("Menlo").text_size(8.5).font_bold().text_color("#a8b49f").child("ESC"))
+                .child(div().font_family("Menlo").text_size(8.5).font_bold().text_color("#a3a3a3").child("ESC"))
             )
         )
         .child(
@@ -56,7 +56,7 @@ export function sortMenu(self, t) {
                   .items_center()
                   .cursor_pointer()
                   .text_color(t.foreground)
-                  .hover((el) => el.bg("#263022"))
+                  .hover((el) => el.bg("#262626"))
                   .on_click(() => {
                     setShared("agents.sort", s.id);
                     closeOverlay(props().overlay);
@@ -122,7 +122,7 @@ export function needsYou(self, t) {
     .relative()
     .w(340)
     .h(h)
-    .children(box("#3a4834", "#0f130e", "#080a08"))
+    .children(box("#383838", "#111111", "#0a0a0a"))
     .child(
       v_flex()
         .relative()
@@ -136,7 +136,7 @@ export function needsYou(self, t) {
             .px(6)
             .pb(4)
             .border_b(1)
-            .border_color("#263022")
+            .border_color("#262626")
             .items_center()
             .justify_between()
             .child(
@@ -152,10 +152,10 @@ export function needsYou(self, t) {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .children(box("#3a4834", "#263022", "#080a08"))
+                .children(box("#383838", "#262626", "#0a0a0a"))
                 .hover((s) => s.text_color("#ffffff"))
                 .on_click(() => closeOverlay(props()?.overlay))
-                .child(div().text_size(9).font_bold().text_color("#a8b49f").child("ESC"))
+                .child(div().text_size(9).font_bold().text_color("#a3a3a3").child("ESC"))
             )
         )
         .child(
@@ -181,8 +181,8 @@ export function needsYou(self, t) {
                   .gap(8)
                   .items_center()
                   .cursor_pointer()
-                  .children(box("#263022", "#0a0d09", "#080a08"))
-                  .hover((s) => s.bg("#263022"))
+                  .children(box("#262626", "#0c0c0c", "#0a0a0a"))
+                  .hover((s) => s.bg("#262626"))
                   .on_click(() => {
                     run("terminal.peek", { terminal: k.address });
                     closeOverlay(props()?.overlay);
@@ -204,8 +204,8 @@ export function needsYou(self, t) {
                 .gap(8)
                 .items_center()
                 .cursor_pointer()
-                .children(box("#263022", "#0a0d09", "#080a08"))
-                .hover((s) => s.bg("#263022"))
+                .children(box("#262626", "#0c0c0c", "#0a0a0a"))
+                .hover((s) => s.bg("#262626"))
                 .on_click(() => {
                   run("pane.focus", { pane: a.pane });
                   closeOverlay(props()?.overlay);
@@ -253,7 +253,7 @@ export function workloadView(self, t) {
     .relative()
     .w(340)
     .h(h)
-    .children(box("#3a4834", "#0f130e", "#080a08"))
+    .children(box("#383838", "#111111", "#0a0a0a"))
     .child(
       v_flex()
         .relative()
@@ -267,7 +267,7 @@ export function workloadView(self, t) {
             .px(6)
             .pb(4)
             .border_b(1)
-            .border_color("#263022")
+            .border_color("#262626")
             .items_center()
             .justify_between()
             .child(
@@ -283,10 +283,10 @@ export function workloadView(self, t) {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .children(box("#3a4834", "#263022", "#080a08"))
+                .children(box("#383838", "#262626", "#0a0a0a"))
                 .hover((s) => s.text_color("#ffffff"))
                 .on_click(() => closeOverlay(props()?.overlay))
-                .child(div().text_size(9).font_bold().text_color("#a8b49f").child("ESC"))
+                .child(div().text_size(9).font_bold().text_color("#a3a3a3").child("ESC"))
             )
         )
         .child(
@@ -299,8 +299,8 @@ export function workloadView(self, t) {
             .children(rows.flatMap(({ a, x }) => {
               const parts = [x.interns.length ? plural(x.interns.length, "sub-agent") : null, x.jobs ? `${plural(x.jobs, "shell job")}${x.long ? ` (${x.long} over a minute)` : ""}` : null].filter(Boolean).join(" · ");
               const parentRow = h_flex().id(`wl-${a.address}`).relative().h(52).flex_none().px(6).gap(8).items_center().cursor_pointer()
-                .children(box("#263022", "#0a0d09", "#080a08"))
-                .hover((st) => st.bg("#263022"))
+                .children(box("#262626", "#0c0c0c", "#0a0a0a"))
+                .hover((st) => st.bg("#262626"))
                 .on_click(() => { run("agent.focus", { terminal: a.address }); closeOverlay(props()?.overlay); })
                 .child(div().flex_none().child(figureFor(a.space_name, a.status, 34, 0, speciesOf(progOf(a)))))
                 .child(v_flex().flex_1().min_w(0).gap(1)
@@ -326,7 +326,7 @@ export function workloadView(self, t) {
                 const k = termByAddr.get(it.address);
                 const space = keepSpace(it.address, k?.parent ?? a.address, allSpaces, allPanes, allTerms);
                 const cols = treeCols(idx);
-                const lineColor = "#3a4834";
+                const lineColor = "#383838";
                 return h_flex().w_full().pl(6).flex_none().items_center()
                   .children(cols.map((sym) => {
                     const cell = div().relative().w(12).h(38).flex_none();
@@ -357,7 +357,7 @@ export function workloadView(self, t) {
                       .cursor_pointer()
                       .bg("#151622")
                       .border_1()
-                      .border_color(it.status === "blocked" ? "#ff617088" : "#263022")
+                      .border_color(it.status === "blocked" ? "#ff617088" : "#262626")
                       .hover((st) => st.bg("#26283b"))
                       .tooltip(`${it.name} · ${it.status} · click to peek`)
                       .on_click(() => {
@@ -378,14 +378,14 @@ export function workloadView(self, t) {
                           .items_center()
                           .justify_center()
                           .border_1()
-                          .border_color("#3a4834")
-                          .bg("#0f130e")
+                          .border_color("#383838")
+                          .bg("#111111")
                           .font_family(mono)
                           .font_bold()
                           .text_size(8.5)
                           .text_color("#7ee787")
                           .cursor_pointer()
-                          .hover((st) => st.bg("#263022").border_color("#7ee787").text_color("#ffffff"))
+                          .hover((st) => st.bg("#262626").border_color("#7ee787").text_color("#ffffff"))
                           .tooltip("Keep as its own desk & tab")
                           .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
                           .on_click((_e, cx) => {
@@ -418,7 +418,7 @@ export function todayView(self, t) {
   return div()
     .relative()
     .w(300)
-    .children(box("#3a4834", "#0f130e", "#080a08"))
+    .children(box("#383838", "#111111", "#0a0a0a"))
     .child(
       v_flex()
         .relative()
@@ -431,7 +431,7 @@ export function todayView(self, t) {
             .px(6)
             .pb(4)
             .border_b(1)
-            .border_color("#263022")
+            .border_color("#262626")
             .items_center()
             .justify_between()
             .child(
@@ -447,10 +447,10 @@ export function todayView(self, t) {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .children(box("#3a4834", "#263022", "#080a08"))
+                .children(box("#383838", "#262626", "#0a0a0a"))
                 .hover((s) => s.text_color("#ffffff"))
                 .on_click(() => closeOverlay(props()?.overlay))
-                .child(div().text_size(9).font_bold().text_color("#a8b49f").child("ESC"))
+                .child(div().text_size(9).font_bold().text_color("#a3a3a3").child("ESC"))
             )
         )
         .child(
@@ -475,14 +475,14 @@ export function changelog(self, t) {
         .child(v_flex().gap(6)
           .child(div().font_bold().text_size(15).text_color(t.foreground).child("BEM WORKSPACES CHANGELOG"))
           .child(div().font_bold().text_size(12).text_color(t.accent).child(log?.label ?? "Loading release notes…")))
-        .child(div().id("changelog-close").relative().cursor_pointer().px(12).py(7).children(box("#3a4834", "#0f130e", "#080a08")).text_size(11).text_color(t.muted)
+        .child(div().id("changelog-close").relative().cursor_pointer().px(12).py(7).children(box("#383838", "#111111", "#0a0a0a")).text_size(11).text_color(t.muted)
           .hover(s => s.text_color(t.foreground)).on_click(() => closeOverlay(props()?.overlay)).child("CLOSE")))
       .child(v_flex().id("changelog-entries").flex_1().min_h(0).overflow_y_scrollbar().p(16)
         .child(v_flex().w_full().gap(12)
           .when(Boolean(log && !entries.length), el =>
             el.child(div().text_size(12).text_color(t.muted).child("No release notes published for this update.")))
           .children(entries.map(({ version, notes }) =>
-            v_flex().relative().flex_none().gap(8).p(14).children(box("#3a4834", "#151622", "#080a08"))
+            v_flex().relative().flex_none().gap(8).p(14).children(box("#383838", "#151622", "#0a0a0a"))
               .when(entries.length > 1, el => el.child(div().font_bold().text_size(12).text_color(t.accent).child(`v${version}`)))
               .child(TextView.markdown(`release-notes-${version}`, notes || "No release notes published.").raw_html(false).scrollable(false))
           )))));

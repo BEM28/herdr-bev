@@ -1,6 +1,6 @@
 # BEV
 
-A Herdr workspace built as a small IDE in the Twicklr look (near-black green panels, one lime accent). On the left
+A Herdr workspace built as a small IDE in a neutral dark look (near-black grey panels, one lime accent; Twicklr's lime and status colours). On the left
 are your spaces as a timeline, each showing its AI as a Pixel HQ pet. On the right is a work area with terminals,
 an editor, a VS Code-style Source Control panel, the files tree and a live iOS or Android simulator.
 
@@ -8,15 +8,15 @@ an editor, a VS Code-style Source Control panel, the files tree and a live iOS o
 
 ## What you see
 
-The `bev` layout is a flat row on `#080A08`: no window padding, and 1px `#263022` lines between the regions.
+The `bev` layout is a flat row on `#0A0A0A`: no window padding, and 1px `#262626` lines between the regions.
 
-- **Sidebar** (268px, `#0F130E`):
+- **Sidebar** (268px, `#111111`):
   - **Brand** (46px): "Bem Workspaces" in Geist bold 13.5px, "ENGINEERING FLOOR" in Menlo 9.5px under it,
     and keyboard, search and sidebar-toggle buttons. No logo. Clicking the title opens the **All sessions** popup;
     right-click edits the title and subtitle in place (localStorage `brand.title` / `brand.subtitle`).
   - **Spaces** (fills the rest): one timeline per machine.
     - **Machine header**: a small tinted icon, the machine name in Menlo caps and "N spaces".
-    - **Timeline**: a thin `#263022` line with a round stop per space. The stop is filled lime where you are,
+    - **Timeline**: a thin `#262626` line with a round stop per space. The stop is filled lime where you are,
       amber `#FFB938` when an agent needs you, and has a softly pulsing halo while agents work.
     - **Space card** (68px):
       - A 34px tile with no border, showing the space's AI as its Pixel HQ pet in its agent's mood: crab for
@@ -25,21 +25,21 @@ The `bev` layout is a flat row on `#080A08`: no window padding, and 1px `#263022
         agents shows its first letter.
       - The name, a muted Menlo line (branch · N agents), and Twicklr pills ("● 1 typing", "● 2 idle",
         "● 1 needs you", "● 1 shipped").
-      - The active space has a `#1C2A0E` background and a 3px lime bar.
-    - **Tab rows** (26px) under each space card, one per tab, as a subtree: a 1px `#3A4834` branch (├─ └─),
-      the AI's pet (18px, in its mood) or a 12px icon on a `#161C14` square (Herdr's program icon, such as
+      - The active space has a `#1F1F1F` background and a 3px lime bar.
+    - **Tab rows** (26px) under each space card, one per tab, as a subtree: a 1px `#383838` branch (├─ └─),
+      the AI's pet (18px, in its mood) or a 12px icon on a `#181818` square (Herdr's program icon, such as
       npm, node or a terminal for a shell; a violet code icon for the editor; a cyan phone for the simulator), the tab name, and a pill for its
-      state ("typing" lime, "needs you" amber, "done" green). The open tab has a `#161C14` background and a ×.
+      state ("typing" lime, "needs you" amber, "done" green). The open tab has a `#181818` background and a ×.
       Click selects it (and its space), double-click renames, right-click opens the tab menu.
-    - A lime "+" (22px, `#161C14`, 1px `#263022`) on the right of each space's name opens the new-tab menu
+    - A grey "+" (22px, lime border on hover, `#181818`, 1px `#262626`) on the right of each space's name opens the new-tab menu
       (Terminal, agents, worktree) for that space. Before it, a ▾ / ▸ fold button hides that space's tab rows
       (showing the tab count) or shows them; folded spaces are kept in localStorage `tabs.folded`.
   - **Footer** (62px): Settings and Add machine.
 - **Top bar** (42px), with no tabs and no "+" (both live in the sidebar):
   - the buttons EDITOR, FILES, SOURCE CONTROL and SIMULATOR (flat, rounded 7, 1px line)
 - **Work area** (10px padding and gap):
-  - Terminal panes are rounded (10) `#0A0D09` cards with a 1px `#263022` border and a `#5E9E1B` focus line.
-  - The pane header (40px) shows the agent's pet, name, job chip and folder. Plain terminals show their
+  - Terminal panes are rounded (10) `#0C0C0C` cards with a 1px `#262626` border and a `#4A4A4A` (grey) focus line.
+  - The pane header (40px) shows the agent's pet, name, a grey job chip and folder. Plain terminals show their
     title only.
   - The right panel (368px, hidden until a button opens it) is a stack of FILES, SOURCE CONTROL and SIMULATOR.
 - **No bottom status bar.** The MusicBox sits at the left of the top bar (`bev-status` with
@@ -47,10 +47,10 @@ The `bev` layout is a flat row on `#080A08`: no window padding, and 1px `#263022
   It also keeps the music polling, the ctrl-shift-m key and the Dock badge for agents that need you. The
   switcher (⌘`), hotkeys and the command palette are still on their keys.
 
-Colours (Twicklr Color · Dark, with the lime dimmed to `#A2DB36`):
-- backgrounds: `#080A08`, `#0F130E`, `#0A0D09` (code), raised `#161C14`, hover `#1F281C`, selected `#1C2A0E`
-- lines: `#263022` and `#3A4834`
-- text: `#F1F6EA`, `#A8B49F` and `#7F8B77`
+Colours (neutral greys; lime `#A2DB36` only as an accent: primary buttons, the active mark, small status pills):
+- backgrounds: `#0A0A0A`, `#111111`, `#0C0C0C` (code), raised `#181818`, hover `#212121`, selected `#1F1F1F`
+- lines: `#262626` and `#383838`
+- text: `#F2F2F2`, `#A3A3A3` and `#7A7A7A`
 - states: amber `#FFB938`, violet `#B49CFF`, red `#FF6170`, cyan `#4FD8FF`, green `#7EE787`
 
 Fonts: Menlo for code, terminals and labels, and Geist for the interface.
@@ -63,7 +63,7 @@ Fonts: Menlo for code, terminals and labels, and Geist for the interface.
   - done: the pet cheers
   - idle: the pet takes a coffee break, then naps
 - **EDITOR** (⌘⇧E) opens `bev-editor` in a new tab for the focused terminal's folder and shows FILES beside it.
-  - The editor has open files as tabs, syntax colours in the Twicklr palette (Herdr's grammars: js, python, json, html, css, rust, go, yaml, bash,
+  - The editor has open files as tabs, syntax colours (Herdr's grammars: js, python, json, html, css, rust, go, yaml, bash,
     markdown, java, c, cpp, scala, ruby, lua, php, sql; TypeScript borrows js, Dart and Kotlin java, Swift rust,
     Svelte/Vue html), the file type in the status line; Markdown files get a Code / Split / Preview
     switch (localStorage `mdView`, default Split) with `TextView.markdown` beside or instead of the code, redrawn at
@@ -118,7 +118,7 @@ Fonts: Menlo for code, terminals and labels, and Geist for the interface.
     - `work-body` row with `main` (`{tab: "active"}`, pane header `bev-pane`) and the hidden `panel` column,
       whose `panel-body` stack holds `files` (`bev-files`), `changes` (`bev-changes`) and `herdr-sim`
       (`herdr-sim`, props `{frames: "panel"}`)
-- **Theme** `themes/bev.json`: background `#0A0D09`, foreground `#F1F6EA`, cursor `#A2DB36`, Twicklr ANSI colours.
+- **Theme** `themes/bev.json`: background `#0C0C0C`, foreground `#F2F2F2`, cursor `#A2DB36`, Twicklr ANSI colours.
 - **Mods:**
   - From Pixel HQ (github.com/bnhan2710/pixel-hq), renamed `company-*` → `bev-*` and restyled: bev-spaces,
     bev-status, bev-pane, bev-tabs (plus EDITOR, SIMULATOR and Source Control buttons), bev-menu,

@@ -229,7 +229,7 @@ export class Editor {
 
   button(t, id, label, action, { icon, primary, danger, disabled } = {}) {
     return h_flex().id(id).relative().h(28).px(14).gap(6).flex_none().items_center().text_size(12)
-      .children(box(primary ? "#a2db36" : "#3a4834", primary ? "#a2db36" : "#0a0d09", "#080a08"))
+      .children(box(primary ? "#a2db36" : "#383838", primary ? "#a2db36" : "#0c0c0c", "#0a0a0a"))
       .text_color(disabled ? t.dim : primary ? t.solid_foreground : danger ? t.blocked : t.foreground)
       .when(!disabled, (el) => el.cursor_pointer().on_click((_e, cx) => action(cx)))
       .when(Boolean(icon), (el) => el.child(svg(ICON(icon)).size(13)))
@@ -238,7 +238,7 @@ export class Editor {
 
   chip(t, id, label, on, action) {
     return div().id(id).relative().h(26).px(14).flex_none().flex().items_center().text_size(12)
-      .children(box(on ? "#a2db36" : "#3a4834", on ? "#223354" : "#0a0d09", "#080a08"))
+      .children(box(on ? "#a2db36" : "#383838", on ? "#223354" : "#0c0c0c", "#0a0a0a"))
       .text_color(on ? t.foreground : t.muted).cursor_pointer()
       .on_click((_e, cx) => action(cx)).child(label);
   }
@@ -246,7 +246,7 @@ export class Editor {
   // A small tile with a figure in it; `on` outlines it.
   tile(t, id, fig, label, on, action, w = 92) {
     return v_flex().id(id).relative().w(w).flex_none().p(10).gap(4).items_center()
-      .children(box(on ? "#a2db36" : "#3a4834", on ? "#1d2a44" : "#151622", "#080a08"))
+      .children(box(on ? "#a2db36" : "#383838", on ? "#1d2a44" : "#151622", "#0a0a0a"))
       .cursor_pointer()
       .on_click((_e, cx) => action(cx))
       .child(h_flex().h(46).items_center().justify_center().overflow_hidden().child(fig))
@@ -366,7 +366,7 @@ export class Editor {
       body = v_flex().gap(10)
         .child(h_flex().gap(8).items_center()
           .child(div().w(70).text_size(12).text_color(t.muted).child("Frames"))
-          .child(div().relative().flex_1().h(36).flex().items_center().children(box("#3a4834", "#080a08", "#080a08")).child(Input.new(this.textInput).flex_1().h_full().px(10).bg("#00000000").text_size(14).text_color(t.foreground))))
+          .child(div().relative().flex_1().h(36).flex().items_center().children(box("#383838", "#0a0a0a", "#0a0a0a")).child(Input.new(this.textInput).flex_1().h_full().px(10).bg("#00000000").text_size(14).text_color(t.foreground))))
         .child(h_flex().gap(4).flex_wrap().pl(78).children(EMOJI.map((e, i) =>
           div().id(`emoji-${i}`).size(30).flex().items_center().justify_center().rounded(0).text_size(18).cursor_pointer()
             .hover((s) => s.bg(t.hover)).tooltip("Add as a frame")
@@ -381,7 +381,7 @@ export class Editor {
           .child(div().text_size(11.5).text_color(t.dim).child("between frames")))
         .child(this.motionRow(t, spec));
     }
-    return v_flex().relative().gap(12).p(18).children(box("#3a4834", "#0f130e", "#080a08")).child(head).child(body);
+    return v_flex().relative().gap(12).p(18).children(box("#383838", "#111111", "#0a0a0a")).child(head).child(body);
   }
 
   setsTab(t, c) {
@@ -394,7 +394,7 @@ export class Editor {
         .child(h_flex().gap(8).items_center()
           .child(shipped
             ? div().flex_1().text_size(15).font_semibold().text_color(t.foreground).child(set.name)
-            : div().relative().flex_1().h(36).flex().items_center().children(box("#3a4834", "#080a08", "#080a08")).child(Input.new(this.nameInput).flex_1().h_full().px(10).bg("#00000000").text_size(14).text_color(t.foreground)))
+            : div().relative().flex_1().h(36).flex().items_center().children(box("#383838", "#0a0a0a", "#0a0a0a")).child(Input.new(this.nameInput).flex_1().h_full().px(10).bg("#00000000").text_size(14).text_color(t.foreground)))
           .child(this.button(t, "make-default", c.default === this.setId ? "Default" : "Use everywhere", (cx) => this.assign(cx, null, this.setId),
             { disabled: c.default === this.setId, icon: c.default === this.setId ? "check" : null }))
           .when(!shipped, (el) => el.child(this.button(t, "ai", "Tweak with AI", (cx) => this.tweakWithAI(cx),
@@ -421,7 +421,7 @@ export class Editor {
       const expanded = this.openRow === key;
       const choices = [...(name == null ? [] : [{ id: null, label: `Default (${sets[setIdFor(null, c)]?.name})` }]),
         ...Object.entries(sets).map(([id, s]) => ({ id, label: s.name || id }))];
-      return v_flex().relative().children(box(expanded ? "#a2db36" : "#3a4834", "#0f130e", "#080a08"))
+      return v_flex().relative().children(box(expanded ? "#a2db36" : "#383838", "#111111", "#0a0a0a"))
         .child(h_flex().id(`sp-${key}`).px(12).py(8).gap(12).items_center().cursor_pointer().rounded(0).hover((s) => s.bg(t.hover))
           .on_click((_e, cx) => { this.openRow = expanded ? null : key; cx.notify(); })
           .child(v_flex().w(190).flex_none().min_w(0)
@@ -449,7 +449,7 @@ export class Editor {
     const c = config();
     if (!allSets(c)[this.setId]) this.setId = setIdFor(null, c);
     const tab = (id, label) => div().id(`tab-${id}`).relative().h(30).px(16).flex().items_center().text_size(12.5).cursor_pointer()
-      .children(box(this.tab === id ? "#a2db36" : "#3a4834", this.tab === id ? "#263022" : "#0f130e", "#080a08"))
+      .children(box(this.tab === id ? "#a2db36" : "#383838", this.tab === id ? "#262626" : "#111111", "#0a0a0a"))
       .text_color(this.tab === id ? t.foreground : t.muted)
       .on_click((_e, cx) => { this.tab = id; cx.notify(); }).child(label);
     return v_flex().size_full().bg(t.popover).text_size(13).text_color(t.foreground)
@@ -460,7 +460,7 @@ export class Editor {
         .child(tab("sets", "Sets"))
         .child(tab("spaces", "Spaces"))
         .child(div().id("close").relative().ml(8).size(30).flex().items_center().justify_center().cursor_pointer()
-          .children(box("#3a4834", "#0f130e", "#080a08"))
+          .children(box("#383838", "#111111", "#0a0a0a"))
           .text_color(t.muted).hover((s) => s.text_color(t.foreground))
           .on_click(() => closeOverlay(props().overlay)).child(svg(ICON("x")).size(14))))
       .child(this.tab === "sets" ? this.setsTab(t, c) : this.spacesTab(t, c))

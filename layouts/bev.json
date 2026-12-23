@@ -52,11 +52,11 @@
       },
       "min": 44,
       "max": 480,
-      "background": "#0F130E",
+      "background": "#111111",
       "resizable": false,
       "divider": {
         "width": 1,
-        "color": "#263022"
+        "color": "#262626"
       }
     },
     {
@@ -71,7 +71,7 @@
           },
           "divider": null,
           "gap": 0,
-          "background": "#0F130E",
+          "background": "#111111",
           "children": [
             {
               "id": "music",
@@ -85,7 +85,7 @@
               "size": {
                 "px": 420
               },
-              "background": "#0F130E",
+              "background": "#111111",
               "window_drag": true
             },
             {
@@ -94,7 +94,7 @@
               "content": {
                 "mod": "bev-tabs"
               },
-              "background": "#0F130E",
+              "background": "#111111",
               "window_drag": true,
               "size": {
                 "weight": 1
@@ -120,14 +120,14 @@
                     "height": 40,
                     "position": "top"
                   },
-                  "background": "#0A0D09",
+                  "background": "#0C0C0C",
                   "border": {
                     "width": 1,
-                    "color": "#263022"
+                    "color": "#262626"
                   },
                   "focus": {
                     "width": 1,
-                    "color": "#5E9E1B"
+                    "color": "#4A4A4A"
                   },
                   "radius": 10,
                   "gap": 10,
@@ -177,40 +177,40 @@
               "min": 280,
               "max": 900,
               "hidden": true,
-              "background": "#0F130E"
+              "background": "#111111"
             }
           ],
           "padding": 10,
           "gap": 10,
-          "background": "#080A08"
+          "background": "#0A0A0A"
         }
       ],
       "gap": 0,
       "resizable": true,
       "divider": {
         "width": 1,
-        "color": "#263022"
+        "color": "#262626"
       }
     }
   ],
   "title": "BEV",
-  "background": "#080A08",
+  "background": "#0A0A0A",
   "padding": 0,
   "theme": "bev",
   "colors": {
-    "canvas": "#080A08",
-    "chrome": "#0F130E",
-    "background": "#0A0D09",
-    "surface": "#161C14",
-    "popover": "#161C14",
-    "raised": "#161C14",
-    "hover": "#1F281C",
-    "selected": "#1C2A0E",
-    "border": "#263022",
-    "input": "#3A4834",
-    "foreground": "#F1F6EA",
-    "muted": "#A8B49F",
-    "dim": "#7F8B77",
+    "canvas": "#0A0A0A",
+    "chrome": "#111111",
+    "background": "#0C0C0C",
+    "surface": "#181818",
+    "popover": "#181818",
+    "raised": "#181818",
+    "hover": "#212121",
+    "selected": "#1F1F1F",
+    "border": "#262626",
+    "input": "#383838",
+    "foreground": "#F2F2F2",
+    "muted": "#A3A3A3",
+    "dim": "#7A7A7A",
     "accent": "#A2DB36",
     "accent_foreground": "#0D1A04",
     "solid": "#A2DB36",
@@ -218,8 +218,8 @@
     "working": "#A2DB36",
     "blocked": "#FFB938",
     "done": "#7EE787",
-    "idle": "#7F8B77",
-    "selection": "#2A3A1A"
+    "idle": "#7A7A7A",
+    "selection": "#2C3324"
   },
   "terminal_padding": [
     14,
@@ -229,7 +229,7 @@
   "gap": 0,
   "divider": {
     "width": 1,
-    "color": "#263022"
+    "color": "#262626"
   },
   "titlebar": "none",
   "traffic_lights": [
