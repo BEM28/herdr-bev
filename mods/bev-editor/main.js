@@ -1,14 +1,34 @@
-// Bem Editor: a small IDE pane. Files come from the FILES panel (mods/bev-files); open files show as
+// Editor: a small IDE pane. Files come from the FILES panel (mods/bev-files); open files show as
 // tabs over an editable code editor with syntax colours, Prettier / dart format, save with cmd-s.
 // Opened as a tab with props { folder, machine } (see bev-tabs's EDITOR button).
 import { View, div, svg } from "gpui-kit";
-import { v_flex, h_flex, Editor, EditorState } from "gpui-base";
+import { v_flex, h_flex, Editor, EditorState, TextView } from "gpui-base";
 import { props, focused, exec, readTextFile, writeTextFile, theme, settings, nextCommand, run, home, checking, shared, setShared, spaces, panes } from "herdr";
 
 const MONO = "Menlo";
 const ICONS = "mods/bev-editor";
-// Languages the highlighter knows under another name (same table as the Files panel).
-const LANG = { ts: "js", tsx: "js", mts: "js", cts: "js", jsx: "js", mjs: "js", cjs: "js", dart: "js", toml: "yaml", yml: "yaml", jsonc: "json", svelte: "html", vue: "html", htm: "html", md: "markdown", markdown: "markdown", sh: "bash", zsh: "bash", py: "python", rs: "rust", rb: "ruby", kt: "kotlin", h: "c", hpp: "cpp", cc: "cpp" };
+// Herdr's highlighter has grammars for js, python, json, html, css, rust, go, yaml, bash, markdown, java, c, cpp,
+// scala, ruby, lua, php and sql (tested 2026-12-23). Other languages borrow the closest one: TypeScript reads well
+// as js, Dart as java (class, final, int, types, strings), Swift as rust, Kotlin as java, Svelte/Vue as html.
+const LANG = {
+  ts: "js", tsx: "js", mts: "js", cts: "js", jsx: "js", mjs: "js", cjs: "js",
+  dart: "java", kt: "java", kts: "java", gradle: "java", groovy: "java", cs: "java", swift: "rust", zig: "rust",
+  toml: "yaml", yml: "yaml", lock: "yaml", jsonc: "json", json5: "json", arb: "json", webmanifest: "json",
+  svelte: "html", vue: "html", astro: "html", htm: "html", xml: "html", plist: "html", svg: "html", xib: "html", storyboard: "html",
+  scss: "css", sass: "css", less: "css", pcss: "css",
+  md: "markdown", markdown: "markdown", mdx: "markdown",
+  sh: "bash", zsh: "bash", bash: "bash", env: "bash", gitignore: "bash", dockerignore: "bash", dockerfile: "bash", makefile: "bash", properties: "bash", xcconfig: "bash",
+  py: "python", pyi: "python", rs: "rust", rb: "ruby", podfile: "ruby", gemfile: "ruby", rakefile: "ruby",
+  h: "c", m: "c", mm: "cpp", hpp: "cpp", cc: "cpp", cxx: "cpp",
+};
+// What the status line calls a file.
+const KIND = {
+  ts: "TypeScript", tsx: "TSX", mts: "TypeScript", cts: "TypeScript", js: "JavaScript", jsx: "JSX", mjs: "JavaScript", cjs: "JavaScript",
+  dart: "Dart", kt: "Kotlin", kts: "Kotlin", swift: "Swift", java: "Java", cs: "C#", py: "Python", rs: "Rust", go: "Go", rb: "Ruby",
+  svelte: "Svelte", vue: "Vue", astro: "Astro", html: "HTML", htm: "HTML", css: "CSS", scss: "SCSS", json: "JSON", yaml: "YAML", yml: "YAML",
+  toml: "TOML", md: "Markdown", sh: "Shell", zsh: "Shell", sql: "SQL", php: "PHP", lua: "Lua", c: "C", h: "C", cpp: "C++", xml: "XML",
+  gradle: "Gradle", plist: "Plist", arb: "ARB", env: "Env", dockerfile: "Dockerfile", makefile: "Makefile",
+};
 const MAX_BYTES = 2_000_000;
 // An editor learns its tab when it is laid out or clicked: only the shown tab's panes are, so the
 // active tab is its own. It records { "<tab>": { root, machine } } in REGISTRY; the FILES panel sends
@@ -34,6 +54,8 @@ if [ -n "$P" ]; then
   exec "$sh_" -lic 'cd "$(dirname "$2")" && "$1" --stdin-filepath "$2" < "$3" > "$4"' fmt "$P" "$target" "$src" "$out"
 fi
 exec "$sh_" -lic 'cd "$(dirname "$1")" && npx --yes prettier@3 --stdin-filepath "$1" < "$2" > "$3"' fmt "$target" "$src" "$out"`;
+// Markdown files get a rendered preview beside (split) or instead of (preview) the code.
+const isMarkdown = (path) => ["md", "markdown", "mdx"].includes(extOf(path));
 const canFormat = (path) => extOf(path) === "dart" || PRETTIER.has(extOf(path));
 
 const full = (root, rel) => (rel ? `${root.replace(/\/+$/, "")}/${rel}` : root);
@@ -50,11 +72,17 @@ function indentOf(text) {
   const four = lines.filter((l) => /^ {4}\S/.test(l)).length, two = lines.filter((l) => /^ {2}\S/.test(l)).length;
   return { size: four > two ? 4 : 2, tabs: false };
 }
-function syntaxOf(t) {
-  return { keyword: t.ansi5, string: t.ansi2, comment: t.dim, function: t.ansi4, type: t.ansi3, number: t.ansi1, constant: t.ansi6, boolean: t.ansi6, heading: t.ansi4, link: t.ansi4 };
+// The Twicklr code palette, every key the highlighter takes.
+function syntaxOf(_t) {
+  return {
+    keyword: "#B49CFF", string: "#7EE787", "string.escape": "#FFD27A", comment: "#7F8B77", function: "#6FB3FF",
+    type: "#FFB938", number: "#FF8A8A", constant: "#4FD8FF", boolean: "#4FD8FF", variable: "#F1F6EA",
+    operator: "#A8B49F", punctuation: "#A8B49F",
+    heading: "#A2DB36", strong: "#F1F6EA", emphasis: "#CDBEFF", code: "#7EE787", quote: "#7F8B77", list: "#B49CFF", link: "#6FB3FF",
+  };
 }
 
-export default class BemEditor extends View {
+export default class CodeEditor extends View {
   init(_props, cx) {
     const p = props() ?? {};
     this.machine = p.machine ?? null;
@@ -65,6 +93,8 @@ export default class BemEditor extends View {
     this.tab = null;
     this.seenRequest = shared(REQUEST)?.id ?? null;
     this.formatOnSave = localStorage.getItem("formatOnSave") === "1";
+    this.mdView = localStorage.getItem("mdView") ?? "split";
+    this.previewAt = 0;
     if (checking()) return;
     cx.timer.every(250, (cx) => { this.takeRequest(cx); this.announce(); });
     cx.spawn(async (cx) => {
@@ -214,6 +244,12 @@ export default class BemEditor extends View {
       const text = state.value();
       const dirty = file.saved === null || text.length !== file.saved.length || text !== file.saved;
       if (dirty !== file.dirty || file.confirmClose) { file.dirty = dirty; file.confirmClose = false; cx.notify(); }
+      // A shown Markdown preview follows the typing (redrawn at most every 150ms).
+      else if (isMarkdown(file.path) && this.mdView !== "code" && file.path === this.active) {
+        const now = Date.now();
+        if (now - this.previewAt > 150) { this.previewAt = now; cx.notify(); }
+        else if (!this.previewPending) { this.previewPending = true; cx.timer.after(160, (cx) => { this.previewPending = false; this.previewAt = Date.now(); cx.notify(); }); }
+      }
     });
     this.files.push(file);
     this.active = path;
@@ -319,6 +355,24 @@ export default class BemEditor extends View {
       .on_click((_e, cx) => action(cx)).child(svg(`${ICONS}/${icon}.svg`).size(14));
   }
 
+  // Code | Split | Preview for a Markdown file (remembered for every Markdown file).
+  viewSwitch(t) {
+    return h_flex().flex_none().h(22).p(2).gap(2).mr(6).rounded(6).bg(t.chrome).border_1().border_color(t.border)
+      .children([["code", "Code"], ["split", "Split"], ["preview", "Preview"]].map(([id, text]) => div().id(`md-${id}`).h(16).px(7).rounded(4)
+        .flex().items_center().cursor_pointer().font_family(MONO).font_bold().text_size(10.5)
+        .when(this.mdView === id, (el) => el.bg(t.selected).text_color(t.accent))
+        .when(this.mdView !== id, (el) => el.text_color(t.dim).hover((s) => s.text_color(t.foreground)))
+        .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+        .on_click((_e, cx) => { this.mdView = id; localStorage.setItem("mdView", id); cx.notify(); })
+        .child(text)));
+  }
+
+  // The rendered Markdown, scrolled on its own; links open in the browser.
+  preview(f, t) {
+    return v_flex().id(`md-preview-${f.path}`).flex_1().min_w(0).min_h(0).bg(t.background).px(24).py(18)
+      .child(TextView.markdown(`md-${f.path}`, f.state.value()).scrollable(true).selectable(true).size_full());
+  }
+
   tabs(t) {
     return h_flex().id("editor-tabs").h(32).flex_none().items_center().bg(t.chrome).border_b(1).border_color(t.border).overflow_x_scrollbar()
       .children(this.files.map((f) => {
@@ -338,6 +392,7 @@ export default class BemEditor extends View {
             .child(f.dirty ? div().size(7).rounded(4).bg(t.accent) : svg(`${ICONS}/x.svg`).size(11)));
       }))
       .child(div().flex_1())
+      .when(Boolean(this.current() && isMarkdown(this.current().path)), (el) => el.child(this.viewSwitch(t)))
       .when(Boolean(this.current() && canFormat(this.current().path) && !this.machine), (el) => el.child(
         this.iconButton("format", "format", this.current()?.formatting ? "Formatting…" : "Format document (⌥⇧F)", (cx) => cx.spawn((cx) => this.format(this.current(), cx)), t)))
       .child(this.iconButton("save", "save", "Save (⌘S)", (cx) => cx.spawn((cx) => this.save(this.current(), cx)), t))
@@ -348,7 +403,7 @@ export default class BemEditor extends View {
     const f = this.current();
     if (!f) {
       return v_flex().flex_1().min_h(0).items_center().justify_center().gap(6).bg(t.background)
-        .child(div().font_family(MONO).font_bold().text_size(13).text_color(t.muted).child("BEM EDITOR"))
+        .child(div().font_family(MONO).font_bold().text_size(13).text_color(t.muted).child("EDITOR"))
         .child(div().text_size(12).text_color(t.dim).child("Open a file from the FILES panel. ⌘S saves, ⌥⇧F formats, ⌘W closes the file."));
     }
     const s = settings();
@@ -364,7 +419,14 @@ export default class BemEditor extends View {
         ? div().p(12).text_size(12).text_color(t.dim).child("Opening…")
         : f.failed
           ? div().flex_1()
-          : Editor.new(f.state).font_family(s.font_family).text_size(s.font_size).flex_1().min_h(0));
+          : !isMarkdown(f.path) || this.mdView === "code"
+            ? Editor.new(f.state).font_family(s.font_family).text_size(s.font_size).flex_1().min_h(0)
+            : this.mdView === "preview"
+              ? this.preview(f, t)
+              : h_flex().flex_1().min_h(0)
+                .child(v_flex().flex_1().min_w(0).h_full().child(Editor.new(f.state).font_family(s.font_family).text_size(s.font_size).flex_1().min_h(0)))
+                .child(div().w(1).h_full().flex_none().bg(t.border))
+                .child(this.preview(f, t)));
   }
 
   status(t) {
@@ -380,7 +442,7 @@ export default class BemEditor extends View {
         .tooltip("Run Prettier / dart format before every save")
         .on_click((_e, cx) => { this.formatOnSave = !this.formatOnSave; localStorage.setItem("formatOnSave", this.formatOnSave ? "1" : "0"); cx.notify(); })
         .child(`format on save: ${this.formatOnSave ? "on" : "off"}`)))
-      .when(Boolean(f), (el) => el.child(div().child(languageOf(f.path))).child(div().text_color(f.dirty ? t.accent : t.dim).child(state)));
+      .when(Boolean(f), (el) => el.child(div().child(KIND[extOf(f.path)] ?? languageOf(f.path))).child(div().text_color(f.dirty ? t.accent : t.dim).child(state)));
   }
 
   render() {

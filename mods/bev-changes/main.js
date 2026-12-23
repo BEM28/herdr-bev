@@ -173,6 +173,7 @@ export default class Changes extends View {
       this.context = { key: next, on, dirtyAt: 0 }; this.root = null; this.staged = []; this.changes = []; this.commits = []; this.branch = null;
       this.open = null; this.setLines([]); this.message = ""; this.input.set_value(""); this.error = null; this.note = null; this.limited = false;
       this.loading = false; this.menuOpen = false; this.ask = null; this.branchMenu = false; this.branches = null;
+      this.expanded = null; this.details = new Map();
     }
     const context = this.context;
     const now = Date.now();
@@ -225,17 +226,19 @@ export default class Changes extends View {
         if (!branch && hasHead) branch = (await git(["rev-parse", "--short", "HEAD"])).stdout.trim() + " (detached)";
         let commits = [];
         if (hasHead) {
-          const log = await git(["log", "-n", "60", "--topo-order", "--format=%h%x1f%s%x1f%an%x1f%D%x1e"]);
+          const log = await git(["log", "-n", "60", "--topo-order", "--format=%h%x1f%H%x1f%P%x1f%s%x1f%an%x1f%ar%x1f%D%x1e"]);
           if (log.code === 0) commits = log.stdout.split("\x1e").map((s) => s.trim()).filter(Boolean).map((line) => {
-            const [hash, subject, author, refs] = line.split("\x1f");
-            return { hash, subject, author, refs: (refs ?? "").split(", ").map((r) => r.trim()).filter(Boolean) };
+            const [hash, full, parents, subject, author, when, refs] = line.split("\x1f");
+            return { hash, full, parents: (parents ?? "").split(" ").filter(Boolean), subject, author, when,
+              refs: (refs ?? "").split(", ").map((r) => r.trim()).filter(Boolean) };
           });
         }
         if (!this.current(context)) return;
         this.root = root; this.on = on; this.hasHead = hasHead; this.branch = branch || null;
         this.staged = staged; this.changes = changes; this.commits = commits; this.limited = entries.length > 1000; this.error = null;
         const list = (o) => (o.staged ? staged : changes);
-        if (this.open && !list(this.open).some((f) => f.path === this.open.path)) { this.open = null; this.setLines([]); }
+        if (this.open && !this.open.commit && !list(this.open).some((f) => f.path === this.open.path)) { this.open = null; this.setLines([]); }
+        if (this.open?.commit) return; // already loaded; a commit doesn't change
         if (this.open) {
           try { await this.load(this.open, context); }
           catch { if (this.current(context)) this.setLines(["Cannot preview this diff (too large or unreadable)"]); }
@@ -250,6 +253,18 @@ export default class Changes extends View {
 
   async load(open, context) {
     const root = this.root, on = this.on;
+    if (open.commit) {
+      // A file in a commit: against its first parent, or the whole file for the first commit.
+      const args = open.parent
+        ? ["diff", "--no-ext-diff", "--no-textconv", "--no-color", open.parent, open.commit, "--", open.path]
+        : ["show", "--no-ext-diff", "--no-textconv", "--no-color", "--format=", open.commit, "--", open.path];
+      const r = await exec("git", [...READ, ...args], { cwd: root, on });
+      if (r.code !== 0) throw new Error(r.stderr);
+      const all = r.stdout.replace(/\n$/, "").split("\n"), first = all.findIndex((l) => l.startsWith("@@"));
+      const lines = first < 0 ? [/Binary files/.test(r.stdout) ? "Binary file changed" : "No text diff available"] : all.slice(first);
+      if (this.current(context) && this.open === open) this.setLines(lines.slice(0, 1500).map(line => line.length > 4000 ? line.slice(0, 4000) + "… (line truncated)" : line));
+      return;
+    }
     const file = (open.staged ? this.staged : this.changes).find((f) => f.path === open.path);
     if (!file) return;
     let lines;
@@ -282,6 +297,53 @@ export default class Changes extends View {
     this.setLines([]); this.note = null;
     const context = this.context, open = this.open;
     if (open) cx.spawn(async (cx) => {
+      try { await this.load(open, context); }
+      catch (e) { if (this.current(context) && this.open === open) this.note = `Cannot preview this diff: ${e}`; }
+      cx.notify();
+    });
+    cx.notify();
+  }
+
+  // ---- a commit's details (click a commit in GRAPH) ----
+
+  toggleCommit(c, cx) {
+    if (this.expanded === c.full) { this.expanded = null; cx.notify(); return; }
+    this.expanded = c.full;
+    this.details ??= new Map();
+    if (!this.details.has(c.full)) {
+      this.details.set(c.full, null);
+      const root = this.root, on = this.on, context = this.context;
+      cx.spawn(async (cx) => {
+        const parent = c.parents[0] ?? null;
+        const [body, names] = await Promise.all([
+          exec("git", [...READ, "log", "-1", "--format=%B", c.full], { cwd: root, on }).catch(() => null),
+          exec("git", [...READ, ...(parent
+            ? ["diff", "--name-status", "-z", "--no-renames", parent, c.full]
+            : ["diff-tree", "--root", "-r", "--no-commit-id", "--name-status", "-z", "--no-renames", c.full])], { cwd: root, on }).catch(() => null),
+        ]);
+        if (!this.current(context)) return;
+        const parts = (names?.stdout ?? "").split("\0").filter((s) => s !== "");
+        const files = [];
+        for (let i = 0; i + 1 < parts.length; i += 2) {
+          const code = { M: "M", A: "A", D: "D", T: "M", C: "A", R: "R" }[parts[i][0]] ?? parts[i][0];
+          files.push({ path: parts[i + 1], code });
+        }
+        this.details.set(c.full, {
+          message: (body?.stdout ?? c.subject).trim(), parent, files,
+          error: names && names.code !== 0 ? (names.stderr.trim() || "Cannot list this commit's files") : null,
+        });
+        cx.notify();
+      });
+    }
+    cx.notify();
+  }
+
+  pickCommitFile(c, f, cx) {
+    const d = this.details?.get(c.full);
+    this.open = { path: f.path, commit: c.full, hash: c.hash, subject: c.subject, parent: d?.parent ?? null, code: f.code };
+    this.setLines([]); this.note = null;
+    const context = this.context, open = this.open;
+    cx.spawn(async (cx) => {
       try { await this.load(open, context); }
       catch (e) { if (this.current(context) && this.open === open) this.note = `Cannot preview this diff: ${e}`; }
       cx.notify();
@@ -538,8 +600,11 @@ export default class Changes extends View {
   commitRow(c, i, n, t) {
     const head = c.refs.some((r) => r === "HEAD" || r.startsWith("HEAD -> "));
     const refs = c.refs.filter((r) => r !== "HEAD").slice(0, 3);
-    return h_flex().id(`commit-${c.hash}`).h(22).flex_none().pr(6).gap(6).items_center().hover((s) => s.bg(t.hover))
-      .tooltip(`${c.hash} · ${c.author}\n${c.subject}`)
+    const open = this.expanded === c.full;
+    return h_flex().id(`commit-${c.hash}`).h(22).flex_none().pr(6).gap(6).items_center().cursor_pointer().hover((s) => s.bg(t.hover))
+      .when(open, (e) => e.bg(t.selected))
+      .on_click((_e, cx) => this.toggleCommit(c, cx))
+      .tooltip(`${c.hash} · ${c.author} · ${c.when ?? ""}\n${c.subject}\nClick to see the files it changed`)
       .child(div().relative().w(22).h_full().flex_none()
         .child(div().absolute().left(10).w(2).top(i === 0 ? 11 : 0).bottom(i === n - 1 ? 11 : 0).bg("#5e9e1b"))
         .child(div().absolute().left(6).top(7).size(10).rounded(5)
@@ -548,6 +613,39 @@ export default class Changes extends View {
       .child(div().flex_shrink(1).min_w(0).truncate().text_size(12).when(head, (e) => e.font_bold()).text_color(t.foreground).child(c.subject))
       .children(refs.map((r) => this.pill(r, t)))
       .child(div().flex_none().min_w(0).truncate().max_w(90).text_size(11).text_color(t.dim).child(c.author));
+  }
+
+  // Under an expanded commit: its message, who and when, and the files it changed (click one for its diff).
+  commitDetail(c, last, t) {
+    const d = this.details?.get(c.full);
+    const lane = (h) => div().relative().w(22).flex_none().h(h).when(!last, (e) => e.child(div().absolute().left(10).w(2).top(0).bottom(0).bg("#5e9e1b")));
+    const rows = [];
+    const msg = d?.message ?? c.subject;
+    const extra = msg.split("\n").slice(1).join("\n").trim();
+    rows.push(h_flex().flex_none().items_start().bg("#0f130e")
+      .child(lane(extra ? 56 : 38).self_stretch())
+      .child(v_flex().flex_1().min_w(0).py(4).pr(8).gap(2)
+        .child(div().text_size(11).text_color(t.dim).font_family(MONO).child(`${c.author} · ${c.when ?? ""} · ${c.hash}`))
+        .when(Boolean(extra), (e) => e.children(extra.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 2)
+          .map((l) => div().truncate().text_size(11.5).text_color(t.muted).child(l))))
+        .child(div().text_size(11).text_color(t.dim).child(d ? (d.error ?? `${d.files.length} ${d.files.length === 1 ? "file" : "files"} changed`) : "Loading files…"))));
+    for (const f of d?.files ?? []) {
+      const parts = f.path.split("/"), name = parts.pop(), dir = parts.join("/");
+      const sel = this.open?.commit === c.full && this.open.path === f.path;
+      const gone = f.code === "D";
+      rows.push(h_flex().id(`cf-${c.hash}-${f.path}`).h(22).flex_none().pr(6).gap(6).items_center().cursor_pointer().bg("#0f130e")
+        .when(sel, (e) => e.bg(t.selected)).hover((s) => s.bg(t.hover))
+        .on_click((_e, cx) => this.pickCommitFile(c, f, cx))
+        .tooltip(`${f.path} · ${STATUS_TIP[f.code] ?? f.code} in ${c.hash}`)
+        .child(lane(22))
+        .child(div().w(6).flex_none())
+        .child(svg(`${ICON}/file.svg`).size(13).flex_none().text_color(EXT_COLOR[extOf(name)] ?? t.muted))
+        .child(h_flex().flex_1().min_w(0).gap(6).items_center()
+          .child(div().flex_shrink_0().max_w(170).truncate().text_size(12).text_color(gone ? t.muted : t.foreground).when(gone, (e) => e.line_through()).child(name))
+          .when(Boolean(dir), (e) => e.child(div().min_w(0).truncate().text_size(11).text_color(t.dim).child(dir))))
+        .child(div().w(12).flex_none().text_center().font_family(MONO).font_bold().text_size(11).text_color(STATUS_COLOR[f.code] ?? t.muted).child(f.code)));
+    }
+    return rows;
   }
 
   commitBox(t) {
@@ -585,7 +683,9 @@ export default class Changes extends View {
       .child(h_flex().h(26).flex_none().px(6).gap(6).items_center().border_b(1).border_color(t.border)
         .child(this.icon("diff-back", "chevron-left", "Back to the graph", (cx) => { this.open = null; this.setLines([]); cx.notify(); }, t, 12))
         .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.foreground).child(o.path))
-        .child(div().flex_none().text_size(10.5).text_color(t.dim).child(o.staged ? "staged" : "working tree")))
+        .when(Boolean(o.commit), (e) => e.child(div().flex_none().max_w(150).truncate().font_family(MONO).text_size(10.5).text_color("#a2db36")
+          .tooltip(o.subject ?? "").child(o.hash)))
+        .when(!o.commit, (e) => e.child(div().flex_none().text_size(10.5).text_color(t.dim).child(o.staged ? "staged" : "working tree"))))
       .child(div().flex_1().min_h(0).relative().font_family(settings().font_family ?? MONO).text_size(size)
         .child(div().id("changes-diff-x").size_full().overflow_x_scrollbar()
           .child(div().w_full().min_w(Math.max(300, this.longest * charWidth(size) + this.gutter(size) + 20)).h_full()
@@ -600,7 +700,7 @@ export default class Changes extends View {
       .child(this.section("graph", "GRAPH", null, t, []))
       .when(!this.folded.graph, (el) => el.child(div().flex_1().min_h(0).relative()
         .child(v_flex().id("graph-list").absolute().inset_0().overflow_y_scroll().pb(6)
-          .children(this.commits.map((c, i) => this.commitRow(c, i, n, t)))
+          .children(this.commits.flatMap((c, i) => [this.commitRow(c, i, n, t), ...(this.expanded === c.full ? this.commitDetail(c, i === n - 1, t) : [])]))
           .when(!n, (e) => e.child(div().px(10).py(6).text_size(11.5).text_color(t.dim).child(this.root ? "No commits yet" : ""))))
         .child(Scrollbar.vertical("graph-list").absolute().inset_0())));
   }

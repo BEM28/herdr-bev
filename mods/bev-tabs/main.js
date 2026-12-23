@@ -72,7 +72,7 @@ export default class Tabs extends View {
     cx.spawn(async (cx) => { for (;;) { const c = await nextCommand(); if (c === "editor") this.openEditor(); else this.togglePanel(c); cx.notify(); } });
   }
 
-  // Opens Bem Editor in a new tab, on the project of the focused terminal.
+  // Opens the Editor in a new tab, on the project of the focused terminal.
   openEditor() {
     const space = spaces().find(s => s.active), f = focused();
     const pane = f?.pane ? panes().find(p => p.pane === f.pane) : null;
@@ -260,16 +260,8 @@ export default class Tabs extends View {
     return h_flex().size_full().min_w(0).px(10).pl(lightsPadding).gap(3).items_center().bg(t.chrome).border_b(1).border_color(t.surface)
       .on_window_mouse_move((e, cx) => this.dragMove(e, cx))
       .on_window_mouse_up("left", (_e, cx) => this.dragEnd(cx))
-      .on_scroll_wheel(e => this.wheel(e))
-      .child(h_flex().id("tab-scroll").flex_1().min_w(0).h_full().items_center().gap(3).overflow_x_scrollbar().track_scroll(this.scroll)
-        .on_size_change((_size, cx) => { if (active >= 0) { this.scroll.scroll_to_item(active); cx.notify(); } })
-        .relative()
-        // No z-index here: the held tab leaves a gap in its slot and is drawn last, so it rides over the others.
-        .children(shown.map((c, i) => d?.moved && c.id === d.id ? div().flex_none().w((this.widths[c.id] ?? 0) / z).h(32) : item(c, i)))
-        .when(Boolean(d?.moved && shown[d.i]?.id === d.id), el => el.child(div().absolute().top(0).bottom(0)
-          .left((d.ids.slice(0, d.i).reduce((a, id) => a + (this.widths[id] ?? 0) + 3 * z, 0) + d.dx) / z)
-          .flex().items_center().child(item(shown[d.i], d.i)))))
-      .child(button("tab-new", "+", () => openOverlay({ mod: "bev-new-menu", kind: "popup", frame: "none", width: 250, height: 512 })))
+      // BEV: tabs live in the SPACES sidebar now, as a subtree under each space; this bar keeps the tools.
+      .child(div().flex_1().min_w(0).h_full())
       .child(h_flex().id("open-editor").relative().h(28).pl(9).pr(11).pt(4).pb(6).flex_none().items_center()
         .children(box(t.raised, t.chrome, t.surface))
         .font_family(MONO).font_bold().text_size(10).text_color(t.muted).hover(s => s.text_color(t.foreground))

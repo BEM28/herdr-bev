@@ -3,7 +3,7 @@
 // its first terminal is in now, only where unusual: branch, ahead/behind. Agent state lives in the agents list, not here. Click to
 // switch, right-click for its menu, drag to reorder.
 
-import { View, div, svg } from "gpui-kit";
+import { View, div, svg, image } from "gpui-kit";
 import { agentOf, duckMood, duckWidth, mood, DUCK_CENTER } from "./duck.js";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { spaces, machines, panes, agents, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout } from "herdr";
@@ -87,6 +87,20 @@ function rail(t, line, h, { stop = null, here = false, last = false, crew = [] }
     .when(stop === "end", (el) => el.child(div().absolute().left(4).top(c - 6).size(12).rounded(6).border_1().border_dashed().border_color("#3a4834").bg(t.chrome)));
 }
 
+// Tab names as the old tab bar gave them: drops a status glyph, keeps a leading bracket or quote.
+const clean = (s) => (s ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "").replace(/^\[ [!.] \] /, "").trim();
+// A tab Herdr named (unnamed, or after its program) follows its agent's live title; a name the person gave stays.
+function tabLabel(tab, lead) {
+  const prog = lead?.program?.name;
+  const base = tab.named ? tab.name : prog ?? "Terminal";
+  if (!lead?.program?.agent) return base;
+  const live = clean(lead.title);
+  const path = /^[~/]|^[A-Za-z]:\\/.test((lead.title ?? "").replace(/^[^\p{L}\p{N}~/]+/u, ""));
+  const telling = live && live !== lead.terminal && live !== prog && !path && !live.includes("@") && live.toLowerCase() !== lead.program.key;
+  return (tab.name === prog || !tab.named) && telling ? live : base;
+}
+const TAB_ROW = 26;
+
 // A space speaks up only when something in it needs you.
 export function glyph(status) {
   return status === "blocked" || status === "done" ? "●" : "·";
@@ -116,6 +130,8 @@ export default class Spaces extends View {
     this.reconnecting = JSON.parse(localStorage.getItem("machines.reconnecting") ?? "{}");
     for (const state of Object.values(this.reconnecting)) state.busy = false;
     this.folded = new Set(JSON.parse(localStorage.getItem("machines.folded") ?? "[]"));
+    // Spaces whose tab branches are folded away (small mode); the rest show them (expanded).
+    try { this.tabsFolded = new Set(JSON.parse(localStorage.getItem("tabs.folded") ?? "[]")); } catch { this.tabsFolded = new Set(); }
     this.order = JSON.parse(localStorage.getItem("machines.order") ?? "[]");
     this.dragLine = null;
     this.overLine = null;
@@ -382,7 +398,8 @@ export default class Spaces extends View {
       const login = machine?.state === "needs_login" ? `hc machine login ${m}` : null;
       const folded = this.folded.has(m);
       const line = connected ? LINES[n % LINES.length] : t.dim;
-      const draw = (r) => (collapsed ? this.compact(r, t) : this.row(r, t, line));
+      // BEV: each space's tabs hang under it as a subtree (the top bar no longer lists them).
+      const draw = (r) => (collapsed ? this.compact(r, t) : [this.row(r, t, line), ...this.tabRows(r, t, line)]);
       const bullet = h_flex().relative().size(18).flex_none().rounded(5).items_center().justify_center()
         .bg(line + "22").border_1().border_color(line + "55")
         .child(svg(`mods/bev-spaces/${m ? "server" : "monitor"}.svg`).size(11).text_color(line))
@@ -455,9 +472,9 @@ export default class Spaces extends View {
             .on_click((_e, cx) => { cx.stop_propagation(); cx.write_to_clipboard(login); this.copiedLogin = login; cx.notify(); })
             .child(this.copiedLogin === login ? "Copied" : "Copy")))] : [];
       const tail = collapsed && mine.length ? [] : [!mine.length && loading(m) ? loadingRow(m) : cell(empty)];
-      if (collapsed) return [cell(head), ...guidance, ...(folded ? [] : [...mine.map(draw), ...tail])];
+      if (collapsed) return [cell(head), ...guidance, ...(folded ? [] : [...mine.flatMap(draw), ...tail])];
       const zone = (el) => el.relative().on_mouse_move((_e, cx) => this.overLineAt(m, cx)).on_mouse_up("left", (_e, cx) => { if (this.dragLine) { this.dropLine(m); cx.notify(); } });
-      const items = [head, ...failed, ...guidance.map(zone), ...(folded ? [] : [...mine.map(draw), ...tail.map(zone)])];
+      const items = [head, ...failed, ...guidance.map(zone), ...(folded ? [] : [...mine.flatMap(draw), ...tail.map(zone)])];
       if (target && from < at) dropBar(items[items.length - 1], true);
       return items;
     });
@@ -598,11 +615,13 @@ export default class Spaces extends View {
       .child(tile)
       .child(v_flex().flex_1().min_w(0).gap(3)
         .child(h_flex().gap(6).items_center()
-          .child(div().min_w(0).truncate().font_semibold().text_size(13.5).text_color(t.foreground).child(w.name))
+          .child(div().min_w(0).flex_shrink(1).truncate().font_semibold().text_size(13.5).text_color(t.foreground).child(w.name))
           .when(Boolean(dot), (el) => {
             const d = div().flex_none().size(7).rounded(4).bg(dot);
             return el.child(blocked > 0 ? d.loop("opacity", { from: 0.3, to: 1, period: 800, easing: "ease-in-out" }) : d);
-          }))
+          })
+          .child(div().flex_1())
+          .child(h_flex().flex_none().gap(2).items_center().child(this.foldButton(w, t)).child(this.addButton(w, t))))
         .child(h_flex().gap(5).items_center().text_size(10.5).font_family(MONO).text_color(t.dim)
           .when(Boolean(branchLabel), (el) => el
             .child(glyph)
@@ -672,8 +691,127 @@ export default class Spaces extends View {
           .when(Boolean(tree), el => el.pl(4).child(div().relative().w(8).h(10).flex_none().children([[0, 0, 2, 2], [0, 8, 2, 2], [5, 2, 2, 2], [0, 2, 1, 6], [1, 4, 5, 1]].map(([x, y, w2, h2]) => div().absolute().left(x).top(y).w(w2).h(h2).bg(t.dim)))))
           .when(!tree, el => el.child(h_flex().size(18).flex_none().relative().rounded(5).bg(fill).items_center().justify_center().child(div().relative().text_size(10.5).font_bold().text_color("#ffffff").child([...w.name][0]?.toUpperCase() ?? "?"))))
           .child(div().flex_shrink(0).max_w(150).truncate().text_color(t.foreground).child(w.name))
-          .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1()))),
+          .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1())
+          .when(Boolean(tree), (el) => el.child(h_flex().flex_none().gap(2).items_center().child(this.foldButton(w, t)).child(this.addButton(w, t)))))),
       );
+  }
+
+  // ▾ / ▸ on a space: show its tabs as branches (expanded) or only the card (small, with the tab count).
+  foldButton(w, t) {
+    const folded = this.tabsFolded.has(w.id);
+    const n = (w.tabs ?? []).length;
+    return h_flex().id(`space-fold-${w.id}`).h(22).min_w(22).px(folded ? 5 : 0).gap(3).flex_none().rounded(6)
+      .items_center().justify_center().cursor_pointer().text_size(10).font_family(MONO).text_color(t.dim)
+      .hover((s) => s.bg("#1f281c").text_color(t.foreground))
+      .tooltip(folded ? `Show ${n} ${n === 1 ? "tab" : "tabs"}` : "Hide tabs")
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_mouse_up("left", (_e, cx) => cx.stop_propagation())
+      .on_click((_e, cx) => {
+        cx.stop_propagation();
+        folded ? this.tabsFolded.delete(w.id) : this.tabsFolded.add(w.id);
+        // Forget spaces that are gone, so the list doesn't grow forever.
+        const ids = new Set(spaces().map((x) => x.id));
+        for (const id of [...this.tabsFolded]) if (!ids.has(id)) this.tabsFolded.delete(id);
+        localStorage.setItem("tabs.folded", JSON.stringify([...this.tabsFolded]));
+        cx.notify();
+      })
+      .when(folded && n > 0, (el) => el.child(String(n)))
+      .child(svg(`mods/bev-spaces/chevron-${folded ? "right" : "down"}.svg`).size(11).flex_none());
+  }
+
+  // The icon of a tab that runs no AI: the editor and simulator get their own, a program its Herdr icon
+  // (npm, node, git, flutter…, a terminal for a shell), in lime while it is the open tab.
+  tabIcon(lead, program, here, t) {
+    const tint = here ? "#a2db36" : "#a8b49f";
+    const mine = lead?.mod === "bev-editor" ? ["code", "#b49cff"] : lead?.mod === "herdr-sim" ? ["smartphone", "#4fd8ff"] : lead?.mod ? ["code", "#7f8b77"] : null;
+    if (mine) return svg(`mods/bev-spaces/${mine[0]}.svg`).size(12).text_color(here ? "#a2db36" : mine[1]);
+    if (program?.icon && !program.tint) return image(program.icon).size(12);
+    return svg(program?.icon ?? "mods/bev-spaces/terminal.svg").size(12).text_color(tint);
+  }
+
+  // A lime + on a space: the new-tab menu (Terminal, agents, worktree…) for that space.
+  addButton(w, t) {
+    return h_flex().id(`space-add-${w.id}`).size(22).flex_none().rounded(6).items_center().justify_center()
+      .bg("#161c14").border_1().border_color("#263022").cursor_pointer()
+      .hover((s) => s.bg("#1f281c").border_color("#3a4834"))
+      .tooltip(`New tab in ${w.name}`)
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_mouse_up("left", (_e, cx) => cx.stop_propagation())
+      .on_click((_e, cx) => {
+        cx.stop_propagation();
+        if (!w.active) run("space.select", { id: w.id });
+        openOverlay({ mod: "bev-new-menu", kind: "popup", frame: "none", width: 250, height: 512, props: { space: w.id } });
+      })
+      .child(plus(t.accent));
+  }
+
+  // The tabs of a space, one branch each (├─ └─): the AI's pet in its mood (a dot for a plain
+  // terminal), the tab's name and what it is doing. Click to go there, double-click to rename,
+  // right-click for its menu; the open tab has a close mark.
+  tabRows({ w, tree }, t, line) {
+    const tabs = w.tabs ?? [];
+    if (!this.shown.has(w.id) || !tabs.length || this.tabsFolded.has(w.id)) return [];
+    const ps = panes();
+    const deep = tree ? 14 : 0;
+    const edge = "#3a4834";
+    return tabs.map((c, k) => {
+      const last = k === tabs.length - 1;
+      const lead = ps.find((p) => p.tab === c.id && p.program?.agent) ?? ps.find((p) => p.tab === c.id);
+      const program = lead?.program;
+      const name = tabLabel(c, lead);
+      const here = w.active && c.active;
+      const status = c.status;
+      const species = program?.agent ? agentOf(program.key)?.species ?? "sheep" : null;
+      const h = 18;
+      const pet = species
+        ? div().relative().size(h).flex_none().overflow_hidden()
+            .child(div().absolute().top(0).left(Math.round(h / 2 - duckWidth(h) * DUCK_CENTER)).w(duckWidth(h)).h(h)
+              .child(duckMood(mood(status ?? "idle"), h, { species })))
+        : h_flex().size(h).flex_none().items_center().justify_center().rounded(5).bg("#161c14")
+            .child(this.tabIcon(lead, program, here, t));
+      const chip = (text, color, pulse) => {
+        const dot = div().size(5).flex_none().rounded(3).bg(color);
+        return h_flex().flex_none().gap(4).px(6).h(16).items_center().rounded(8).bg(color + "1f")
+          .text_size(10).font_semibold().text_color(color)
+          .child(pulse ? dot.loop("opacity", { from: 0.25, to: 1, period: pulse, easing: "ease-in-out" }) : dot).child(text);
+      };
+      const state = status === "working" ? chip("typing", "#a2db36", 700)
+        : status === "blocked" ? chip("needs you", "#ffb938", 800)
+        : status === "done" ? chip("done", "#7ee787") : null;
+      const close = div().id(`tab-close-${c.id}`).flex_none().size(16).rounded(4).flex().items_center().justify_center()
+        .text_size(12).text_color(t.dim).cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground))
+        .tooltip("Close tab")
+        .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+        .on_click((_e, cx) => { cx.stop_propagation(); run("tab.close", { id: c.id }); })
+        .child("×");
+      const branch = div().relative().w(16 + deep).h(TAB_ROW).flex_none()
+        .child(div().absolute().left(4 + deep).top(0).w(1).h(last ? TAB_ROW / 2 : TAB_ROW).bg(edge))
+        .child(div().absolute().left(4 + deep).top(TAB_ROW / 2).w(9).h(1).bg(edge));
+      return h_flex().id(`space-tab-${c.id}`).relative().h(TAB_ROW).flex_none().px(8).items_center().rounded(6)
+        .cursor_pointer()
+        .when(here, (el) => el.bg("#161c14"))
+        .when(!here, (el) => el.hover((s) => s.bg(t.hover)))
+        .on_mouse_down("left", (e, cx) => {
+          cx.stop_propagation();
+          if (e.click_count === 2) { run("tab.rename", { id: c.id }); return; }
+          if (!w.active) run("space.select", { id: w.id });
+          run("tab.select", { id: c.id });
+        })
+        .on_mouse_down("right", (_e, cx) => {
+          cx.stop_propagation();
+          openOverlay({ mod: "bev-menu", kind: "popup", frame: "none", width: 200, props: { tab: "tab", target: { id: c.id, space: w.id } } });
+        })
+        .child(rail(t, line, TAB_ROW))
+        .child(h_flex().flex_1().min_w(0).h_full().items_center().gap(6).pl(4)
+          .child(branch)
+          .child(pet)
+          .child(div().flex_1().min_w(0).truncate().text_size(12)
+            .when(here, (el) => el.font_semibold())
+            .text_color(here ? t.foreground : c.active ? t.muted : t.dim)
+            .child(c.zoomed ? `${name} · zoomed` : name))
+          .when(Boolean(state), (el) => el.child(state))
+          .when(here, (el) => el.child(close)));
+    });
   }
 
   compact({ w, i }, t) {

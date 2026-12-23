@@ -18,13 +18,26 @@ FILES dengan menu klik kanan ala IDE, serta iOS Simulator atau Android emulator.
     OpenCode, astronot untuk Antigravity, herald untuk Hermes, dan domba untuk yang lain. Pet mengetik saat
     agent bekerja, melambai saat butuh Anda, bersorak saat selesai, dan tidur saat idle.
   - Pill status ("● 1 typing", "● 1 needs you") dan titik timeline yang berdenyut saat agent bekerja.
+  - Tab tiap space bercabang di bawahnya (├─ └─), dengan pet AI-nya atau ikon programnya (shell, npm, editor…) dan apa yang sedang dikerjakan tab itu
+    ("typing", "needs you", "done"). Klik tab untuk pindah ke sana, klik dua kali untuk mengganti namanya,
+    klik kanan untuk menunya. Tombol **+** lime di sebelah nama space membuka tab baru di space itu, dan **▾ / ▸**
+    melipat tab-tabnya (small) atau menampilkannya (expand). Tidak ada tab bar terpisah.
 - **Editor** (⌘⇧E):
-  - Tab file, pewarnaan sintaks, ⌘S untuk simpan, dan peringatan kalau file berubah di disk.
+  - Tab file, syntax highlighting dengan palet Twicklr (TypeScript, JavaScript, Dart, Swift, Kotlin, Python, Rust,
+    Go, HTML/Svelte/Vue, CSS, JSON, YAML, Markdown, shell dan lainnya), ⌘S untuk simpan, dan peringatan kalau file berubah di disk.
+  - **Preview Markdown:** file `.md` punya **Code / Split / Preview** di bar editor. Split menampilkan hasil
+    render di samping kodenya dan ikut berubah saat Anda mengetik.
   - **Format** dengan Prettier milik project, atau `dart format` untuk Flutter, manual (⌥⇧F) atau tiap kali
     simpan.
 - **Files:**
+  - **Mode AI:** saat tab yang fokus menjalankan agent AI, FILES menampilkan file yang diubahnya, bukan pohon folder:
+    terbaru di atas, kapan terakhir ditulis, dan tanda "editing" yang berkedip saat sedang ditulis. Klik untuk
+    melihat diff-nya secara langsung. **Changed / All** kembali ke pohon folder. Di luar git, yang tampil adalah
+    file yang ditulis 2 jam terakhir.
   - Klik file untuk membukanya di editor.
   - Klik kanan untuk New File, Rename, Move to Trash, Reveal in Finder, Open Terminal Here dan Copy Path.
+  - **Cut**, **Copy** dan **Paste** dari menu yang sama (item yang di-cut tampil redup sampai di-paste; salinan di
+    samping nama yang sudah ada jadi "nama copy.ext"), atau **seret** file/folder ke folder lain untuk memindahkannya.
   - Di project Flutter ada juga **Open iOS in Xcode** dan **Open Android in Android Studio**.
 - **Source Control:**
   - Pindah atau buat branch, lihat perubahan staged dan unstaged, serta stage atau unstage per file.
@@ -34,6 +47,7 @@ FILES dengan menu klik kanan ala IDE, serta iOS Simulator atau Android emulator.
 - **Simulator** (⌘⇧S): pilih, nyalakan dan pakai iOS simulator atau Android emulator langsung di panel.
 - **All sessions:** klik judul "Bem Workspaces" untuk membuka lagi session Claude Code, Codex atau Gemini dari
   project itu.
+- **Judul sendiri:** klik kanan judul untuk mengganti namanya dan baris di bawahnya. Enter menyimpan, Esc batal.
 - **Tampilan:** palet Twicklr (hijau hampir hitam dengan satu aksen lime), Menlo untuk kode dan Geist untuk
   antarmuka.
 
@@ -83,7 +97,7 @@ atau `npx prettier@3` kalau project tidak punya.
 
 ### Mulai branch fitur
 
-1. Klik **SOURCE CONTROL** di tab bar, lalu nama branch di sebelah judulnya (⎇ main ▾).
+1. Klik **SOURCE CONTROL** di bar atas, lalu nama branch di sebelah judulnya (⎇ main ▾).
 2. Ketik `feature/login`, pilih **Create new branch "feature/login"**, lalu tekan **Enter**.
 3. Untuk mengambil branch teman, pilih di bagian **REMOTE BRANCHES**. BEV membuat branch lokal yang mengikuti
    branch itu.

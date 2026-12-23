@@ -3,7 +3,7 @@
 // xcode, android, overlay }. "Open" requests go back to the panel through shared "bev-files.action".
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { props, closeOverlay, openOverlay, theme, exec, run, setShared } from "herdr";
+import { props, closeOverlay, openOverlay, theme, exec, run, shared, setShared } from "herdr";
 
 const MONO = "Menlo";
 const ROW = 28;
@@ -16,6 +16,9 @@ const LABELS = {
   newFolder: "New Folder…",
   reveal: "Reveal in Finder",
   terminal: "Open Terminal Here",
+  cut: "Cut",
+  copy: "Copy",
+  paste: "Paste",
   copyPath: "Copy Path",
   copyRel: "Copy Relative Path",
   rename: "Rename…",
@@ -43,6 +46,21 @@ const SCRIPTS = {
   // macOS Trash: same name, or the name plus the time when that one is taken.
   trash: 'p=$1; n=$(basename "$p"); t="$HOME/.Trash/$n"; [ -e "$t" ] && t="$HOME/.Trash/$n $(date +%H.%M.%S)"; mv -- "$p" "$t"',
   copy: 'printf %s "$1" | pbcopy',
+  // Cut or copy $1 into folder $2. A copy beside a taken name becomes "name copy.ext" ("name copy 2.ext"…), as in
+  // Finder; a cut onto a taken name stops, and a cut into its own folder does nothing. Prints where it went.
+  paste: `src=$1 dest=$2 op=$3 n=$(basename "$1")
+case "$dest/" in "$src/"*) echo "A folder can't go inside itself." >&2; exit 4;; esac
+[ -e "$src" ] || { echo "“\${n}” is no longer there." >&2; exit 4; }
+[ "$op" = cut ] && [ "$(dirname "$src")" = "$dest" ] && { printf %s "$src"; exit 0; }
+t="$dest/$n"
+if [ -e "$t" ]; then
+  [ "$op" = cut ] && { echo "“\${n}” already exists in this folder." >&2; exit 4; }
+  stem=\${n%.*} ext=
+  if [ ! -d "$src" ] && [ -n "$stem" ] && [ "$stem" != "$n" ]; then ext=".\${n##*.}"; else stem=$n; fi
+  t="$dest/$stem copy$ext" i=2
+  while [ -e "$t" ]; do t="$dest/$stem copy $i$ext"; i=$((i+1)); done
+fi
+if [ "$op" = cut ]; then mv -- "$src" "$t"; else cp -Rp -- "$src" "$t"; fi && printf %s "$t"`,
 };
 
 export default class FilesMenu extends View {
@@ -97,6 +115,11 @@ export default class FilesMenu extends View {
       case "open": this.close(); this.requestOpen(p.abs); return;
       case "newFile": case "newFolder": case "rename": this.dialog("prompt", id); return;
       case "trash": this.dialog("confirm", "trash"); return;
+      // Cut/Copy only remember the item (shared with the FILES panel, which dims a cut one); Paste moves or copies it.
+      case "cut": case "copy":
+        setShared("bev-files.clipboard", { op: id, abs: p.abs, dir: !!p.dir, machine: p.machine ?? null });
+        this.close(); return;
+      case "paste": this.paste(folder); return;
     }
     this.close();
     const local = (cmd, args) => exec(cmd, args).catch(() => null);
@@ -109,6 +132,16 @@ export default class FilesMenu extends View {
       case "xcode": local("open", ["-a", "Xcode", p.xcode]); break;
       case "android": local("open", ["-a", "Android Studio", p.android]); break;
     }
+  }
+
+  paste(folder) {
+    const clip = shared("bev-files.clipboard");
+    this.close();
+    if (!clip || (clip.machine ?? null) !== (props().machine ?? null)) return;
+    this.sh(SCRIPTS.paste, [clip.abs, folder, clip.op])
+      .then(() => { if (clip.op === "cut") setShared("bev-files.clipboard", null); })
+      .catch((e) => openOverlay({ mod: "bev-files-menu", kind: "dialog", width: 420, height: 170,
+        props: { mode: "notice", title: `Couldn't paste “${basename(clip.abs)}”`, message: String(e.message ?? e) } }));
   }
 
   async submit(cx) {
@@ -165,7 +198,7 @@ export default class FilesMenu extends View {
           .text_size(12.5).text_color(id === "trash" ? t.blocked : t.foreground)
           .hover((s) => s.bg(t.hover))
           .on_click(() => this.pick(id))
-          .child(div().flex_1().min_w(0).truncate().child(LABELS[id] ?? id))));
+          .child(div().flex_1().min_w(0).truncate().child(id === "paste" && p.pasteName ? `Paste “${p.pasteName}”` : LABELS[id] ?? id))));
   }
 
   button(id, text, primary, danger, action, t) {
@@ -212,9 +245,19 @@ export default class FilesMenu extends View {
         .child(this.button("fc-ok", "Move to Trash", false, true, (_e, cx) => cx.spawn((cx) => this.confirm(cx)), t)));
   }
 
+  notice(t) {
+    const p = props() ?? {};
+    return v_flex().id("files-notice").track_focus(this.handle).size_full().p(18).gap(10).bg(t.popover).text_color(t.foreground)
+      .on_key_down((e, cx) => { if (e.key === "escape" || e.key === "enter") { this.close(); cx.stop_propagation(); } })
+      .child(div().text_size(15).font_semibold().truncate().child(p.title ?? "Couldn't do that"))
+      .child(div().flex_1().text_size(12.5).text_color(t.blocked).child(p.message ?? ""))
+      .child(h_flex().justify_end().child(this.button("fn-ok", "OK", true, false, () => this.close(), t)));
+  }
+
   render() {
     const t = theme();
     const mode = props()?.mode;
+    if (mode === "notice") return this.notice(t);
     if (mode === "prompt" && this.input) return this.prompt(t);
     if (mode === "confirm") return this.confirmView(t);
     return this.menu(t);

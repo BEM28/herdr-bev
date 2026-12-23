@@ -64,16 +64,43 @@
       "type": "column",
       "children": [
         {
-          "id": "tabs",
-          "type": "block",
-          "content": {
-            "mod": "bev-tabs"
-          },
+          "id": "topbar",
+          "type": "row",
           "size": {
             "px": 42
           },
+          "divider": null,
+          "gap": 0,
           "background": "#0F130E",
-          "window_drag": true
+          "children": [
+            {
+              "id": "music",
+              "type": "block",
+              "content": {
+                "mod": "bev-status",
+                "props": {
+                  "mode": "music"
+                }
+              },
+              "size": {
+                "px": 420
+              },
+              "background": "#0F130E",
+              "window_drag": true
+            },
+            {
+              "id": "tabs",
+              "type": "block",
+              "content": {
+                "mod": "bev-tabs"
+              },
+              "background": "#0F130E",
+              "window_drag": true,
+              "size": {
+                "weight": 1
+              }
+            }
+          ]
         },
         {
           "id": "work-body",
@@ -156,17 +183,6 @@
           "padding": 10,
           "gap": 10,
           "background": "#080A08"
-        },
-        {
-          "id": "status",
-          "type": "block",
-          "content": {
-            "mod": "bev-status"
-          },
-          "size": {
-            "px": 28
-          },
-          "background": "#0F130E"
         }
       ],
       "gap": 0,

@@ -18,12 +18,25 @@ files tree with an IDE right-click menu, and the iOS Simulator or Android emulat
     astronaut for Antigravity, a herald for Hermes, and a sheep for the rest. The pet types, waves when it needs
     you, cheers when it's done and naps when idle.
   - Status pills ("● 1 typing", "● 1 needs you") and a timeline stop that pulses while agents work.
+  - Each space's tabs hang under it as branches (├─ └─), with the AI's pet or the program's icon (shell, npm, editor…) and what the tab is doing
+    ("typing", "needs you", "done"). Click a tab to go there, double-click to rename it, right-click for its
+    menu. The lime **+** next to a space's name opens a new tab in that space, and **▾ / ▸** folds its tabs away
+    (small) or shows them (expanded). There is no separate tab bar.
 - **Editor** (⌘⇧E):
-  - Tabs, syntax colours, ⌘S to save, and a warning when a file changed on disk.
+  - Tabs, syntax highlighting in the Twicklr palette (TypeScript, JavaScript, Dart, Swift, Kotlin, Python, Rust,
+    Go, HTML/Svelte/Vue, CSS, JSON, YAML, Markdown, shell and more), ⌘S to save, and a warning when a file changed on disk.
+  - **Markdown preview:** a `.md` file has **Code / Split / Preview** in the editor bar. Split shows the rendered
+    page beside the code and follows your typing.
   - **Format** with the project's own Prettier, or `dart format` for Flutter, by hand (⌥⇧F) or on every save.
 - **Files:**
+  - **AI mode:** while the focused tab runs an AI agent, FILES lists the files it changed instead of the tree,
+    newest first, with how long ago each was written and a pulsing "editing" mark while it writes. Click one for
+    its live diff. **Changed / All** switches back to the tree. Outside git it lists files written in the last
+    2 hours.
   - Click a file to open it in the editor.
   - Right-click for New File, Rename, Move to Trash, Reveal in Finder, Open Terminal Here and Copy Path.
+  - **Cut**, **Copy** and **Paste** from the same menu (a cut item is dimmed until you paste it; a copy beside a
+    taken name becomes "name copy.ext"), or **drag** a file or folder onto another folder to move it.
   - In Flutter projects, also **Open iOS in Xcode** and **Open Android in Android Studio**.
 - **Source Control:**
   - Switch or create branches, see staged and unstaged changes, and stage or unstage per file.
@@ -33,6 +46,7 @@ files tree with an IDE right-click menu, and the iOS Simulator or Android emulat
 - **Simulator** (⌘⇧S): pick, boot and use an iOS simulator or Android emulator right in the panel.
 - **All sessions:** click the "Bem Workspaces" title to reopen a past Claude Code, Codex or Gemini session of the
   project.
+- **Your own title:** right-click the title to rename it and the line under it. Enter saves, Esc cancels.
 - **Look:** the Twicklr palette (near-black greens and one lime accent), Menlo for code and Geist for the
   interface.
 
@@ -82,7 +96,7 @@ or `npx prettier@3` when the project has none.
 
 ### Start a feature branch
 
-1. Click **SOURCE CONTROL** in the tab bar, then the branch name next to its title (⎇ main ▾).
+1. Click **SOURCE CONTROL** in the top bar, then the branch name next to its title (⎇ main ▾).
 2. Type `feature/login`, choose **Create new branch "feature/login"** and press **Enter**.
 3. To pick up a teammate's branch, choose it under **REMOTE BRANCHES**. BEV creates a local branch that tracks
    it.

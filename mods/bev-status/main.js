@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, focused, agents, terminals, theme, run, window, keys, setBadge, openOverlay, shared, setShared, appHome, exec, checking, settings, readTextFile, writeTextFile, layout } from "herdr";
+import { props, spaces, panes, focused, agents, terminals, theme, run, window, keys, setBadge, openOverlay, shared, setShared, appHome, exec, checking, settings, readTextFile, writeTextFile, layout } from "herdr";
 import { trackPixelHqActive } from "./telemetry.js";
 
 // bev-agents commands only reach a shown copy, and it lives in the sidebar, which can be hidden.
@@ -189,7 +189,7 @@ const box = (frame, fill, _shadow) => [
   div().absolute().left(0).right(2).top(0).bottom(2).rounded(7).border_1().border_color(frame).bg(fill),
 ];
 // A pixel button: a framed, hard-shadowed chip with mono text.
-const chip = (el, t) => el.relative().h(24).pl(9).pr(11).pt(4).pb(6).items_center().cursor_pointer()
+const chip = (el, t) => el.relative().h(28).pl(9).pr(11).pt(4).pb(6).items_center().cursor_pointer()
   .children(box(t.raised, t.chrome, t.surface)).font_family(MONO).font_bold().text_size(10).text_color(t.muted)
   .hover(s => s.text_color(t.foreground));
 
@@ -291,6 +291,158 @@ export default class WorkspaceStatus extends View {
     return key ? `${key}  commands` : "commands";
   }
 
+  // The MusicBox control: a MUSICBOX chip, or the player (prev, play/pause, stop, next, title, time).
+  musicWidget(t) {
+      const m = shared("pixel-hq.music");
+      const setup = shared("pixel-hq.music-setup");
+      if (setup?.installing) {
+        return h_flex()
+          .id("btn-music")
+          .gap(5)
+          .items_center()
+          .px(6)
+          .py(2)
+          
+          .max_w(170)
+          .cursor_pointer()
+          .bg("#263022")
+          .text_color("#ffb938")
+          .tooltip(setup.msg || "Installing audio engine... · Click to view")
+          .on_click(() => run("mod.open", { name: "bev-music" }))
+          .on_mouse_down("right", (_e, cx) => {
+            cx.stop_propagation();
+            hideMusicBox(cx);
+          })
+          .child(svg("mods/bev-status/hourglass.svg").size(12).text_color("#ffb938"))
+          .child(div().truncate().text_size(11).font_semibold().child("Installing..."));
+      }
+      const isPlaying = Boolean(m?.playing);
+      const isPaused = m?.status === "paused";
+      const isBuffering = m?.status === "buffering";
+      const title = m?.title || "MusicBox";
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const pauseElapsed = Number(m?.elapsed || 0);
+      const liveElapsed = isPlaying && m?.startTime
+        ? pauseElapsed + Math.max(0, nowSec - m.startTime)
+        : Number(m?.currentElapsed || pauseElapsed);
+      const dur = Number(m?.duration || 0);
+      const timeText = dur > 0 ? `${formatTime(liveElapsed)}/${formatTime(dur)}` : formatTime(liveElapsed);
+      if (isPlaying || isPaused || isBuffering) {
+        const playPauseIcon = isPlaying ? "pause" : "play";
+        const playPauseTooltip = isPlaying ? "Pause" : "Resume";
+        return h_flex()
+          .id("btn-music-bar")
+          .gap(3)
+          .items_center()
+          .px(5)
+          .py(2)
+          
+          .bg("#0f130e")
+          .border_1()
+          .border_color("#263022")
+          .on_mouse_down("right", (_e, cx) => {
+            cx.stop_propagation();
+            hideMusicBox(cx);
+          })
+          .child(
+            div()
+              .cursor_pointer()
+              .w(22)
+              .h(20)
+              .flex()
+              .items_center()
+              .justify_center()
+              
+              .text_size(13.5)
+              .text_color(t.dim)
+              .hover((s) => s.bg(t.hover).text_color(t.foreground))
+              .tooltip("Previous track / station")
+              .on_click((_e, cx) => this.musicAction("prev", cx))
+              .child(svg("mods/bev-status/prev.svg").size(13))
+          )
+          .child(
+            div()
+              .cursor_pointer()
+              .w(22)
+              .h(20)
+              .flex()
+              .items_center()
+              .justify_center()
+              
+              .text_size(14)
+              .text_color(isPlaying ? "#7ee787" : "#a2db36")
+              .hover((s) => s.bg(t.hover))
+              .tooltip(playPauseTooltip)
+              .on_click((_e, cx) => this.musicAction(isPlaying ? "pause" : "resume", cx))
+              .child(isBuffering ? svg("mods/bev-status/hourglass.svg").size(13).text_color("#ffb938") : svg(`mods/bev-status/${playPauseIcon}.svg`).size(13).text_color(isPlaying ? "#7ee787" : "#a2db36"))
+          )
+          .child(
+            div()
+              .cursor_pointer()
+              .w(22)
+              .h(20)
+              .flex()
+              .items_center()
+              .justify_center()
+              
+              .text_size(13.5)
+              .text_color("#ff6170")
+              .hover((s) => s.bg(t.hover))
+              .tooltip("Stop playback")
+              .on_click((_e, cx) => this.musicAction("stop", cx))
+              .child(svg("mods/bev-status/stop.svg").size(12))
+          )
+          .child(
+            div()
+              .cursor_pointer()
+              .w(22)
+              .h(20)
+              .flex()
+              .items_center()
+              .justify_center()
+              
+              .text_size(13.5)
+              .text_color(t.dim)
+              .hover((s) => s.bg(t.hover).text_color(t.foreground))
+              .tooltip("Next track / station")
+              .on_click((_e, cx) => this.musicAction("next", cx))
+              .child(svg("mods/bev-status/next.svg").size(13))
+          )
+          .child(
+            h_flex()
+              .cursor_pointer()
+              .items_center()
+              .gap(5)
+              .px(6)
+              .py(2)
+              
+              .max_w(250)
+              .hover((s) => s.bg(t.hover))
+              .tooltip(`Pixel MusicBox: ${title} (${timeText}) · Open controls · Right-click to hide`)
+              .on_click(() => run("mod.open", { name: "bev-music" }))
+              .child(svg("mods/bev-status/boombox.svg").size(14).flex_none())
+              .child(div().truncate().text_size(11.5).font_semibold().text_color(t.foreground).child(title))
+              .child(
+                div()
+                  .text_size(10)
+                  .font_family(MONO)
+                  .text_color(isPlaying ? "#a2db36" : t.dim)
+                  .child(timeText)
+              )
+          );
+      }
+      return chip(h_flex(), t)
+        .id("btn-music")
+        .tooltip("Open Pixel MusicBox · Right-click to hide")
+        .on_click(() => run("mod.open", { name: "bev-music" }))
+        .on_mouse_down("right", (_e, cx) => {
+          cx.stop_propagation();
+          hideMusicBox(cx);
+        })
+        .child("MUSICBOX");
+  }
+
   render() {
     const t = theme();
     this.showingUpdate = shared("pixel-hq.updating")?.expiresAt > Date.now();
@@ -312,6 +464,11 @@ export default class WorkspaceStatus extends View {
       this.badge = wants;
       try { setBadge(wants); } catch { this.badge = undefined; }
     }
+    // BEV: in the top bar (props { mode: "music" }) this is only the MusicBox; the bottom status bar is gone.
+    if (props()?.mode === "music") {
+      return h_flex().size_full().pl(12).items_center().bg(t.chrome).border_b(1).border_color(t.surface).font_family(MONO).text_size(11).text_color(t.muted)
+        .when(!isMusicBoxDisabled(), (el) => el.child(this.musicWidget(t)));
+    }
     const label = (icon, text) => h_flex().gap(6).items_center().child(svg(`mods/bev-status/${icon}.svg`).size(13)).child(text.toUpperCase());
     const pill = (color, text) => h_flex().gap(6).items_center().child(div().size(6).bg(color)).child(text.toUpperCase());
     return h_flex().size_full().px(14).gap(14).items_center().bg(t.chrome).border_t(1).border_color(t.surface).font_family(MONO).text_size(11).text_color(t.muted)
@@ -327,160 +484,7 @@ export default class WorkspaceStatus extends View {
       .when(n("done") > 0, el => el.child(pill(t.done ?? "#8ec07c", `${n("done")} shipped`)))
       .when(list.length - n("working") - n("blocked") - n("done") > 0, el => el.child(pill(t.dim ?? "#9a8f86", `${list.length - n("working") - n("blocked") - n("done")} on break`)))
       .child(div().flex_1())
-      .when(!isMusicBoxDisabled(), (el) =>
-        el.child(
-          (() => {
-            const m = shared("pixel-hq.music");
-            const setup = shared("pixel-hq.music-setup");
-            if (setup?.installing) {
-              return h_flex()
-                .id("btn-music")
-                .gap(5)
-                .items_center()
-                .px(6)
-                .py(2)
-                
-                .max_w(170)
-                .cursor_pointer()
-                .bg("#263022")
-                .text_color("#ffb938")
-                .tooltip(setup.msg || "Installing audio engine... · Click to view")
-                .on_click(() => run("mod.open", { name: "bev-music" }))
-                .on_mouse_down("right", (_e, cx) => {
-                  cx.stop_propagation();
-                  hideMusicBox(cx);
-                })
-                .child(svg("mods/bev-status/hourglass.svg").size(12).text_color("#ffb938"))
-                .child(div().truncate().text_size(11).font_semibold().child("Installing..."));
-            }
-            const isPlaying = Boolean(m?.playing);
-            const isPaused = m?.status === "paused";
-            const isBuffering = m?.status === "buffering";
-            const title = m?.title || "MusicBox";
-
-            const nowSec = Math.floor(Date.now() / 1000);
-            const pauseElapsed = Number(m?.elapsed || 0);
-            const liveElapsed = isPlaying && m?.startTime
-              ? pauseElapsed + Math.max(0, nowSec - m.startTime)
-              : Number(m?.currentElapsed || pauseElapsed);
-            const dur = Number(m?.duration || 0);
-            const timeText = dur > 0 ? `${formatTime(liveElapsed)}/${formatTime(dur)}` : formatTime(liveElapsed);
-            if (isPlaying || isPaused || isBuffering) {
-              const playPauseIcon = isPlaying ? "pause" : "play";
-              const playPauseTooltip = isPlaying ? "Pause" : "Resume";
-              return h_flex()
-                .id("btn-music-bar")
-                .gap(3)
-                .items_center()
-                .px(5)
-                .py(2)
-                
-                .bg("#0f130e")
-                .border_1()
-                .border_color("#263022")
-                .on_mouse_down("right", (_e, cx) => {
-                  cx.stop_propagation();
-                  hideMusicBox(cx);
-                })
-                .child(
-                  div()
-                    .cursor_pointer()
-                    .w(22)
-                    .h(20)
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    
-                    .text_size(13.5)
-                    .text_color(t.dim)
-                    .hover((s) => s.bg(t.hover).text_color(t.foreground))
-                    .tooltip("Previous track / station")
-                    .on_click((_e, cx) => this.musicAction("prev", cx))
-                    .child(svg("mods/bev-status/prev.svg").size(13))
-                )
-                .child(
-                  div()
-                    .cursor_pointer()
-                    .w(22)
-                    .h(20)
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    
-                    .text_size(14)
-                    .text_color(isPlaying ? "#7ee787" : "#a2db36")
-                    .hover((s) => s.bg(t.hover))
-                    .tooltip(playPauseTooltip)
-                    .on_click((_e, cx) => this.musicAction(isPlaying ? "pause" : "resume", cx))
-                    .child(isBuffering ? svg("mods/bev-status/hourglass.svg").size(13).text_color("#ffb938") : svg(`mods/bev-status/${playPauseIcon}.svg`).size(13).text_color(isPlaying ? "#7ee787" : "#a2db36"))
-                )
-                .child(
-                  div()
-                    .cursor_pointer()
-                    .w(22)
-                    .h(20)
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    
-                    .text_size(13.5)
-                    .text_color("#ff6170")
-                    .hover((s) => s.bg(t.hover))
-                    .tooltip("Stop playback")
-                    .on_click((_e, cx) => this.musicAction("stop", cx))
-                    .child(svg("mods/bev-status/stop.svg").size(12))
-                )
-                .child(
-                  div()
-                    .cursor_pointer()
-                    .w(22)
-                    .h(20)
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    
-                    .text_size(13.5)
-                    .text_color(t.dim)
-                    .hover((s) => s.bg(t.hover).text_color(t.foreground))
-                    .tooltip("Next track / station")
-                    .on_click((_e, cx) => this.musicAction("next", cx))
-                    .child(svg("mods/bev-status/next.svg").size(13))
-                )
-                .child(
-                  h_flex()
-                    .cursor_pointer()
-                    .items_center()
-                    .gap(5)
-                    .px(6)
-                    .py(2)
-                    
-                    .max_w(250)
-                    .hover((s) => s.bg(t.hover))
-                    .tooltip(`Pixel MusicBox: ${title} (${timeText}) · Open controls · Right-click to hide from status bar`)
-                    .on_click(() => run("mod.open", { name: "bev-music" }))
-                    .child(svg("mods/bev-status/boombox.svg").size(14).flex_none())
-                    .child(div().truncate().text_size(11.5).font_semibold().text_color(t.foreground).child(title))
-                    .child(
-                      div()
-                        .text_size(10)
-                        .font_family(MONO)
-                        .text_color(isPlaying ? "#a2db36" : t.dim)
-                        .child(timeText)
-                    )
-                );
-            }
-            return chip(h_flex(), t)
-              .id("btn-music")
-              .tooltip("Open Pixel MusicBox · Right-click to hide from status bar")
-              .on_click(() => run("mod.open", { name: "bev-music" }))
-              .on_mouse_down("right", (_e, cx) => {
-                cx.stop_propagation();
-                hideMusicBox(cx);
-              })
-              .child("MUSICBOX");
-          })()
-        )
-      )
+      .when(!isMusicBoxDisabled(), (el) => el.child(this.musicWidget(t)))
       .child(
         chip(h_flex(), t)
           .id("btn-switcher")
