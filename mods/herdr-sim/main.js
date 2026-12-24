@@ -323,12 +323,25 @@ export default class Simulator extends View {
           await this.release();
           this.set({ kind: "starting", device }, cx);
           this.session = await platform.start(device);
-        } else if (this.paused && device.platform === "android") {
-          // Its frame helper exits once nothing watches; starting again reuses it if it didn't.
+        } else if ((this.paused || this.dropped) && (device.platform === "android" || this.session.machine)) {
+          // Android's frame helper and sim-shrink exit once nothing watches or
+          // their source goes (another viewer can end a shared serve-sim);
+          // starting again reuses whatever still runs.
+          const owned = this.session.owned;
+          this.session.input.close();
           this.session = await platform.start(device);
+          this.session.owned ||= owned;
         }
         this.paused = false;
-        await this.stream(cx);
+        this.dropped = false;
+        const started = Date.now();
+        const frames = await this.stream(cx);
+        // The stream ended on its own: start its helpers again next round,
+        // and never spin when it ends at once (nothing behind a tunnel).
+        if (frames === null) {
+          this.dropped = true;
+          if (Date.now() - started < 2000) await sleep(cx, 1000);
+        }
       } catch (e) {
         if (this.closed) return;
         await this.release();
@@ -348,9 +361,13 @@ export default class Simulator extends View {
     // When the next frame is due: a schedule rather than a gap since the last
     // write, or uneven arrivals skip two frames where one would do.
     let due = 0;
+    // null when the stream ended by itself (EOF), else how many frames showed.
+    let shown = 0;
+    let ended = false;
     read: for (;;) {
       // A read on a socket closed here (a pick, a repair) ends the stream like EOF.
       const chunk = await socket.read(1 << 16).catch(() => null);
+      if (chunk == null && this.socket === socket && !this.closed && !this.repairing) ended = true;
       if (chunk == null || this.closed || this.repairing || this.target()?.id !== device.id || activeMachine() !== this.session?.machine) break;
       if (len + chunk.length > buf.length) {
         const grown = new Uint8Array((len + chunk.length) * 2);
@@ -375,6 +392,7 @@ export default class Simulator extends View {
           const slot = this.next;
           this.next = (slot + 1) % RING;
           await writeFile(`${appHome()}/${this.frames[slot]}`, frame);
+          shown++;
           if (this.phase.kind !== "live") this.phase = { kind: "live", device };
           cx.timer.after(RELOAD_MS, (cx) => this.promote(slot, cx));
         }
@@ -384,6 +402,7 @@ export default class Simulator extends View {
     }
     socket.close();
     this.socket = null;
+    return ended ? null : shown;
   }
 
   promote(slot, cx) {
