@@ -135,7 +135,7 @@ const PLATFORMS = [
     shutdown: stopAndroid,
     start: startAndroid },
   { id: "ios", label: "iOS", icon: "apple", list: listSimulators,
-    boot: (d) => exec("xcrun", ["simctl", "boot", d.id], { on: d.machine }),
+    boot: (d) => exec("xcrun", ["simctl", "boot", d.id], { on: d.machine, timeout: 180000 }),
     shutdown: (d) => exec("xcrun", ["simctl", "shutdown", d.id], { on: d.machine }),
     start: startHelper },
 ];
@@ -226,6 +226,7 @@ export default class Simulator extends View {
       await serveSim(["--kill", session.device.id], session.machine).catch(() => {});
     }
     await closeTunnel(session.machine, session.remotePort);
+    if (session.shrinkRemote) await closeTunnel(session.machine, session.shrinkRemote);
   }
 
   // The device to show: the picked one, else the first booted one.

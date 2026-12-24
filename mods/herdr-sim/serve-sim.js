@@ -1,6 +1,40 @@
 import { exec } from "herdr";
 import { WebSocket } from "websocket";
 import { tunnel } from "./tunnel.js";
+import { DETACH } from "./android.js";
+
+// For a viewer on another computer, sim-shrink (beside this file, compiled on
+// the simulator's Mac on first use) re-serves the stream smaller: full frames
+// are ~180 KB, too much for Wi-Fi through an SSH tunnel. Long edge 1000 px,
+// JPEG quality 0.55, at most 24 fps: ~35 KB a frame.
+const SHRINK = [
+  DETACH,
+  'src="$HOME/.config/herdr-app/mods/herdr-sim/sim-shrink.swift"',
+  '[ -f "$src" ] || { echo "no $src there: install BEV on that machine" >&2; exit 2; }',
+  'port="$3"; dir="${TMPDIR:-/tmp}/bev-sim"; mkdir -p "$dir"',
+  // A shrinker on this port for another device (helpers reuse ports) goes.
+  'if nc -z 127.0.0.1 "$port" 2>/dev/null; then',
+  '  [ "$(cat "$dir/$port.src" 2>/dev/null)" = "$1 $2" ] && exit 0',
+  '  pkill -f "sim-shrink-[0-9a-f]* [0-9]* [^ ]* $port " ; sleep 0.3',
+  'fi',
+  'bin="$dir/sim-shrink-$(shasum "$src" | cut -c1-12)"',
+  'if [ ! -x "$bin" ]; then',
+  '  xcrun swiftc -O "$src" -o "$bin.$$" 2>"$dir/build.log" && mv "$bin.$$" "$bin" || { tail -3 "$dir/build.log" >&2; exit 3; }',
+  'fi',
+  'echo "$1 $2" > "$dir/$port.src"',
+  'detach "$bin" "$1" "$2" "$port" 1000 0.55 24',
+  'i=0; while [ $i -lt 50 ]; do nc -z 127.0.0.1 "$port" 2>/dev/null && exit 0; sleep 0.1; i=$((i+1)); done',
+  'echo "the stream shrinker did not start" >&2; exit 4',
+].join("\n");
+
+const shrinkPort = (helperPort) => 26000 + (helperPort % 1000);
+
+async function startShrink(helperPort, path, on) {
+  const port = shrinkPort(helperPort);
+  const r = await exec("sh", ["-c", SHRINK, "sh", String(helperPort), path, String(port)], { on, timeout: 120000 });
+  if (r.code !== 0) throw new Error(r.stderr.trim().split("\n").pop() || "the stream shrinker didn't start");
+  return port;
+}
 
 // Run through an interactive login shell so npx resolves the same node the
 // person's terminals do; the login-only PATH can point at a different one.
@@ -62,7 +96,12 @@ export async function startHelper(device) {
   const { host, port } = await tunnel(on, remotePort);
   // Input and config live beside the stream: http://host:port/helper/<udid>.
   const base = `http://${host}:${port}${url.pathname.replace(/\/stream\.mjpeg$/, "")}`;
-  return { device, machine: on, remotePort, host, port, path: url.pathname, base, owned: !running, input: new Input(base) };
+  const session = { device, machine: on, remotePort, host, port, path: url.pathname, base, owned: !running, input: new Input(base) };
+  if (!on) return session;
+  // From another computer the frames come through sim-shrink; input stays direct.
+  const shrinkRemote = await startShrink(remotePort, url.pathname, on);
+  const shrunk = await tunnel(on, shrinkRemote);
+  return { ...session, shrinkRemote, port: shrunk.port, path: "/stream.mjpeg" };
 }
 
 // HID usages for a gpui key event: null for keys the device has no use for
