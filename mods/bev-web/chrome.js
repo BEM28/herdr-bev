@@ -8,7 +8,10 @@ import { tunnel, closeTunnel } from "./tunnel.js";
 
 // Starts a program in its own session, so it outlives the exec that started
 // it: herdr-core ends an exec's whole process group, nohup included.
+// herdr-core ends whatever still carries the exec's HC_SCOPE when the exec
+// returns, setsid or not, so the program starts without it.
 export const DETACH = `detach() {
+  set -- env -u HC_SCOPE -u HC_SESSION "$@"
   if command -v setsid >/dev/null 2>&1; then setsid "$@" </dev/null >/dev/null 2>&1 &
   else perl -MPOSIX -e 'fork and exit; POSIX::setsid(); fork and exit; open STDIN, "</dev/null"; open STDOUT, ">/dev/null"; open STDERR, ">&STDOUT"; exec @ARGV or exit 127' "$@"
   fi
