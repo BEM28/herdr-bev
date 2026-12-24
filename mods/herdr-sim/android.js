@@ -2,8 +2,20 @@ import { exec, appHome } from "herdr";
 
 export const SDK = 'sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"';
 
+// Starts a program in its own session, so it outlives the exec that started
+// it: herdr-core ends an exec's whole process group, nohup included.
+export const DETACH = `detach() {
+  if command -v setsid >/dev/null 2>&1; then setsid "$@" </dev/null >/dev/null 2>&1 &
+  else perl -MPOSIX -e 'fork and exit; POSIX::setsid(); fork and exit; open STDIN, "</dev/null"; open STDOUT, ">/dev/null"; open STDERR, ">&STDOUT"; exec @ARGV or exit 127' "$@"
+  fi
+}`;
+
+
+import { tunnel } from "./tunnel.js";
+
 // Runs `adb -s <serial> <args...>` through sh so the SDK path resolves as in a terminal.
-const adb = (serial, args) => exec("sh", ["-c", `${SDK}; s="$1"; shift; exec "$sdk/platform-tools/adb" -s "$s" "$@"`, "sh", serial, ...args]);
+// `on`: the machine the emulator lives on, null for this one.
+const adb = (serial, args, on = null) => exec("sh", ["-c", `${SDK}; s="$1"; shift; exec "$sdk/platform-tools/adb" -s "$s" "$@"`, "sh", serial, ...args], { on });
 
 // USB HID keyboard usages (what the key handler produces) -> Android key codes.
 const KEYCODES = {
@@ -19,21 +31,29 @@ const BUTTONS = { home: 3, lock: 26 };
 const VOLUME = { 233: 24, 234: 25 };
 
 // The emulator's serial (emulator-5554) for an AVD name, or null when it isn't running.
-export async function serialOf(avd) {
+export async function serialOf(avd, on = null) {
   const r = await exec("sh", ["-c", `${SDK}
 for s in $("$sdk/platform-tools/adb" devices | awk '/^emulator-/ {print $1}'); do
   [ "$("$sdk/platform-tools/adb" -s "$s" emu avd name 2>/dev/null | head -1 | tr -d '\\r')" = "$1" ] && echo "$s" && exit 0
-done`, "sh", avd]);
+done`, "sh", avd], { on });
   return r.stdout.trim() || null;
 }
 
+// Ends the emulator: frees its memory on that machine.
+export async function stopAndroid(device) {
+  const serial = await serialOf(device.avd, device.machine);
+  if (serial) await adb(serial, ["emu", "kill"], device.machine);
+}
+
 export async function startAndroid(device) {
-  const serial = await serialOf(device.avd);
+  const on = device.machine;
+  const serial = await serialOf(device.avd, on);
   if (!serial) throw new Error(`${device.name} has no adb connection yet`);
-  const m = /(\d+)x(\d+)/.exec((await adb(serial, ["shell", "wm", "size"])).stdout);
+  const m = /(\d+)x(\d+)/.exec((await adb(serial, ["shell", "wm", "size"], on)).stdout);
   const size = m ? { width: Number(m[1]), height: Number(m[2]) } : { width: 1080, height: 2220 };
-  const port = await startStream(serial);
-  return { device, serial, size, input: new AdbInput(serial, size), host: "127.0.0.1", port, path: "/stream" };
+  const remotePort = await startStream(serial, on);
+  const { host, port } = await tunnel(on, remotePort);
+  return { device, machine: on, remotePort, serial, size, input: new AdbInput(serial, size, on), host, port, path: "/stream" };
 }
 
 // About the width the panel shows the screen at on a Retina display.
@@ -43,25 +63,31 @@ const STREAM_WIDTH = 540;
 // (another view of the same emulator), and returns once it listens. One helper
 // per emulator, on a port from its console port: emulator-5554 -> 32554. It is
 // started through the login shell, whose PATH finds a working node.
-async function startStream(serial) {
+async function startStream(serial, on = null) {
   const consolePort = serial.split("-")[1];
   const port = String(27000 + Number(consolePort));
+  // On another machine the helper is its own BEV copy (REMOTE: found there).
   const script = [
+    DETACH,
+    '[ "$1" = REMOTE ] && set -- "$HOME/.config/herdr-app/mods/herdr-sim/android-stream.mjs" "$2" "$3" "$4"',
     'nc -z 127.0.0.1 "$3" && exit 0',
-    'nohup "${SHELL:-/bin/zsh}" -lic \'exec node "$@"\' node "$1" "$2" "$3" "$4" >/dev/null 2>&1 &',
+    '[ -f "$1" ] || { echo "no $1 there: install BEV on that machine" >&2; exit 2; }',
+    'detach "${SHELL:-/bin/zsh}" -lic \'exec node "$@"\' node "$1" "$2" "$3" "$4"',
     'for i in $(seq 50); do sleep 0.1; nc -z 127.0.0.1 "$3" && exit 0; done',
     'exit 1',
   ].join("\n");
-  const r = await exec("sh", ["-c", script, "sh", `${appHome()}/mods/herdr-sim/android-stream.mjs`, consolePort, port, String(STREAM_WIDTH)]);
-  if (r.code !== 0) throw new Error("the emulator's screen stream didn't start");
+  const helper = on ? "REMOTE" : `${appHome()}/mods/herdr-sim/android-stream.mjs`;
+  const r = await exec("sh", ["-c", script, "sh", helper, consolePort, port, String(STREAM_WIDTH)], { on });
+  if (r.code !== 0) throw new Error(r.stderr.trim() || "the emulator's screen stream didn't start");
   return Number(port);
 }
 
 // The same surface as serve-sim's Input, over `adb shell input`. Points are 0..1.
 export class AdbInput {
-  constructor(serial, size) {
+  constructor(serial, size, on = null) {
     this.serial = serial;
     this.size = size;
+    this.on = on;
     this.queue = Promise.resolve();
     this.move = null;
     this.held = new Set();
@@ -74,7 +100,7 @@ export class AdbInput {
   }
 
   shell(args) {
-    return this.run(() => adb(this.serial, ["shell", ...args]));
+    return this.run(() => adb(this.serial, ["shell", ...args], this.on));
   }
 
   px(p) {
@@ -90,7 +116,7 @@ export class AdbInput {
       return this.run(() => {
         const at = this.move;
         this.move = null;
-        return at && adb(this.serial, ["shell", "input", "motionevent", "MOVE", ...this.px(at)]);
+        return at && adb(this.serial, ["shell", "input", "motionevent", "MOVE", ...this.px(at)], this.on);
       });
     }
     this.move = null;

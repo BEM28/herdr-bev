@@ -83,10 +83,20 @@
                 }
               },
               "size": {
-                "px": 420
+                "px": 300
               },
               "background": "#111111",
               "window_drag": true
+            },
+            {
+              "id": "host",
+              "type": "block",
+              "size": {
+                "px": 330
+              },
+              "content": {
+                "mod": "bev-host"
+              }
             },
             {
               "id": "tabs",
@@ -166,6 +176,16 @@
                           "frames": "panel"
                         }
                       }
+                    },
+                    {
+                      "id": "web",
+                      "type": "block",
+                      "content": {
+                        "mod": "bev-web",
+                        "props": {
+                          "frames": "panel"
+                        }
+                      }
                     }
                   ],
                   "active": "files"
@@ -239,5 +259,8 @@
   "preview": "layouts/bev.svg",
   "toast": "bev-toast",
   "font": "Menlo",
-  "ui_font": "Geist"
+  "ui_font": "Geist",
+  "link_handlers": [
+    "bev-web"
+  ]
 }

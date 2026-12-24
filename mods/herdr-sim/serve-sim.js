@@ -1,5 +1,6 @@
 import { exec } from "herdr";
 import { WebSocket } from "websocket";
+import { tunnel } from "./tunnel.js";
 
 // Run through an interactive login shell so npx resolves the same node the
 // person's terminals do; the login-only PATH can point at a different one.
@@ -39,21 +40,29 @@ const UNSHIFTED = {
 };
 const MODIFIERS = [["control", 224], ["shift", 225], ["alt", 226]];
 
-export async function serveSim(args) {
-  const r = await exec("sh", ["-c", SERVE_SIM, "sh", ...args]);
+// `on`: the machine the simulator lives on (a space's machine), null for this one.
+// The first run downloads serve-sim, hence the long timeout.
+export async function serveSim(args, on = null) {
+  const r = await exec("sh", ["-c", SERVE_SIM, "sh", ...args], { on, timeout: 180000 });
   if (r.code !== 0) throw new Error((r.stderr || r.stdout).trim().split("\n").pop() || "serve-sim failed");
   return r.stdout.trim().split("\n").findLast((line) => line.startsWith("{")) ?? "{}";
 }
 
 export async function startHelper(device) {
+  const on = device.machine;
   // `--list` reports every running helper whatever udid it gets, as one
   // object or as `streams`, so find this device's ourselves.
-  const listed = JSON.parse(await serveSim(["--list", "-q", device.id]));
+  const listed = JSON.parse(await serveSim(["--list", "-q", device.id], on));
   const running = listed.running ? (listed.streams ?? [listed]).find((s) => s.device === device.id) : null;
-  const helper = running ?? JSON.parse(await serveSim(["--detach", "-q", device.id]));
+  const helper = running ?? JSON.parse(await serveSim(["--detach", "-q", device.id], on));
+  // The helper listens on its machine's localhost; from another computer the
+  // stream and input go through a tunnel to it.
   const url = new URL(helper.streamUrl);
-  const base = helper.streamUrl.replace(/\/stream\.mjpeg$/, "");
-  return { device, host: url.hostname, port: Number(url.port), path: url.pathname, base, owned: !running, input: new Input(base) };
+  const remotePort = Number(url.port);
+  const { host, port } = await tunnel(on, remotePort);
+  // Input and config live beside the stream: http://host:port/helper/<udid>.
+  const base = `http://${host}:${port}${url.pathname.replace(/\/stream\.mjpeg$/, "")}`;
+  return { device, machine: on, remotePort, host, port, path: url.pathname, base, owned: !running, input: new Input(base) };
 }
 
 // HID usages for a gpui key event: null for keys the device has no use for

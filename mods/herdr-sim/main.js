@@ -1,10 +1,15 @@
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { exec, theme, appHome, shared, setShared, nextCommand, props, layout } from "herdr";
+import { exec, theme, appHome, shared, setShared, nextCommand, props, layout, spaces } from "herdr";
 import net from "net";
 import { writeFile } from "fs/promises";
 import { serveSim, startHelper, keyUsages, touchEdge } from "./serve-sim.js";
-import { SDK, startAndroid } from "./android.js";
+import { SDK, DETACH, startAndroid, stopAndroid } from "./android.js";
+import { closeTunnel } from "./tunnel.js";
+
+// The simulators shown are the active space's machine's: a space on another
+// Mac shows that Mac's, with its screen brought here through a tunnel.
+const activeMachine = () => spaces().find((s) => s.active)?.machine ?? null;
 
 // Frames (serve-sim's MJPEG on iOS, android-stream.mjs's PNGs on Android) go to another mod's folder. Herdr refreshes
 // images under mods/ when they change, but a write inside this mod's own
@@ -85,13 +90,13 @@ function runtimeLabel(key) {
   return m ? `iOS ${m[1]}.${m[2]}` : null;
 }
 
-async function listSimulators() {
-  const r = await exec("xcrun", ["simctl", "list", "devices", "available", "-j"]);
+async function listSimulators(on) {
+  const r = await exec("xcrun", ["simctl", "list", "devices", "available", "-j"], { on });
   if (r.code !== 0) throw new Error(r.stderr.trim() || "xcrun simctl failed");
   return Object.entries(JSON.parse(r.stdout).devices)
     .flatMap(([key, devices]) => {
       const os = runtimeLabel(key);
-      return os ? devices.map((d) => ({ platform: "ios", id: d.udid, name: d.name, os, booted: d.state === "Booted" })) : [];
+      return os ? devices.map((d) => ({ platform: "ios", machine: on, id: d.udid, name: d.name, os, booted: d.state === "Booted" })) : [];
     })
     .sort((a, b) => b.os.localeCompare(a.os, undefined, { numeric: true }) || a.name.localeCompare(b.name));
 }
@@ -109,14 +114,14 @@ for s in $("$sdk/platform-tools/adb" devices 2>/dev/null | awk '/^emulator-/ {pr
   echo "on $("$sdk/platform-tools/adb" -s "$s" emu avd name 2>/dev/null | head -1 | tr -d '\\r')"
 done`;
 
-async function listEmulators() {
-  const r = await exec("sh", ["-c", LIST_AVDS]);
+async function listEmulators(on) {
+  const r = await exec("sh", ["-c", LIST_AVDS], { on });
   const lines = r.stdout.split("\n").map((l) => l.trim().split(" "));
   const running = new Set(lines.filter(([kind]) => kind === "on").map(([, name]) => name));
   // The emulator only runs images built for the Mac's own CPU.
   const host = lines.find(([kind]) => kind === "host")?.[1] === "arm64" ? "arm" : "x86";
   return lines.filter(([kind]) => kind === "avd").map(([, name, abi, api]) => ({
-    platform: "android", id: `avd:${name}`, avd: name, name: name.replaceAll("_", " "),
+    platform: "android", machine: on, id: `avd:${name}`, avd: name, name: name.replaceAll("_", " "),
     os: api ? `Android API ${api}` : "Android", booted: running.has(name),
     unusable: abi && !abi.startsWith(host) ? `${abi} image, can't run on this Mac` : null,
   }));
@@ -126,16 +131,26 @@ async function listEmulators() {
 // input, and the host, port and path of a multipart stream of its frames.
 const PLATFORMS = [
   { id: "android", label: "Android", icon: "android", list: listEmulators,
-    boot: (d) => exec("sh", ["-c", `${SDK}; nohup "$sdk/emulator/emulator" -avd "$1" -no-window -no-audio >/dev/null 2>&1 &`, "sh", d.avd]),
+    boot: (d) => exec("sh", ["-c", `${SDK}\n${DETACH}\ndetach "$sdk/emulator/emulator" -avd "$1" -no-window -no-audio`, "sh", d.avd], { on: d.machine }),
+    shutdown: stopAndroid,
     start: startAndroid },
   { id: "ios", label: "iOS", icon: "apple", list: listSimulators,
-    boot: (d) => exec("xcrun", ["simctl", "boot", d.id]),
+    boot: (d) => exec("xcrun", ["simctl", "boot", d.id], { on: d.machine }),
+    shutdown: (d) => exec("xcrun", ["simctl", "shutdown", d.id], { on: d.machine }),
     start: startHelper },
 ];
 const platformOf = (d) => PLATFORMS.find((p) => p.id === d.platform);
 
-async function listDevices() {
-  return (await Promise.all(PLATFORMS.map((p) => p.list()))).flat();
+// A platform that can't be asked (no Xcode here, no sh on Windows) lists none.
+// Only when every one fails is it an error: this computer has no simulators.
+async function listDevices(on) {
+  const results = await Promise.allSettled(PLATFORMS.map((p) => p.list(on)));
+  if (results.every((r) => r.status === "rejected")) {
+    throw new Error(on
+      ? `Can't reach the simulators on ${on}: ${results[0].reason?.message ?? results[0].reason}`
+      : "No simulators on this computer. Open a space on the Mac to use its simulators.");
+  }
+  return results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
 }
 
 function headerEnd(buf, len) {
@@ -206,7 +221,11 @@ export default class Simulator extends View {
     const session = this.session;
     this.session = null;
     session?.input.close();
-    if (session?.device.platform === "ios" && (session.owned || kill)) await serveSim(["--kill", session.device.id]);
+    if (!session) return;
+    if (session.device.platform === "ios" && (session.owned || kill)) {
+      await serveSim(["--kill", session.device.id], session.machine).catch(() => {});
+    }
+    await closeTunnel(session.machine, session.remotePort);
   }
 
   // The device to show: the picked one, else the first booted one.
@@ -236,6 +255,19 @@ export default class Simulator extends View {
     }
   }
 
+  // The power button: stop streaming, end the helper, shut the device down.
+  async shutdown(device, cx) {
+    this.picking = false;
+    this.socket?.close();
+    await this.release(true);
+    this.set({ kind: "stopping", device }, cx);
+    try {
+      await platformOf(device).shutdown(device);
+    } catch (e) {
+      this.set({ kind: "error", device, message: `Couldn't shut down ${device.name}: ${e.message ?? e}` }, cx);
+    }
+  }
+
   repairInput(device) {
     this.picking = false;
     this.repairing = device.id;
@@ -262,7 +294,10 @@ export default class Simulator extends View {
           await sleep(cx, 500);
           continue;
         }
-        this.devices = await listDevices();
+        const machine = activeMachine();
+        if (this.session && this.session.machine !== machine) await this.release();
+        this.machine = machine;
+        this.devices = await listDevices(machine);
         device = this.target();
         if (!device) {
           this.set({ kind: "no-device" }, cx);
@@ -278,7 +313,7 @@ export default class Simulator extends View {
         if (this.repairing === device.id) {
           this.repairing = null;
           this.set({ kind: "repairing", device }, cx);
-          await serveSim(["repair-input", "-d", device.id]);
+          await serveSim(["repair-input", "-d", device.id], device.machine);
           // A running serve-sim keeps the input it opened before the repair.
           await this.release(true);
         }
@@ -315,7 +350,7 @@ export default class Simulator extends View {
     read: for (;;) {
       // A read on a socket closed here (a pick, a repair) ends the stream like EOF.
       const chunk = await socket.read(1 << 16).catch(() => null);
-      if (chunk == null || this.closed || this.repairing || this.target()?.id !== device.id) break;
+      if (chunk == null || this.closed || this.repairing || this.target()?.id !== device.id || activeMachine() !== this.session?.machine) break;
       if (len + chunk.length > buf.length) {
         const grown = new Uint8Array((len + chunk.length) * 2);
         grown.set(buf.subarray(0, len));
@@ -393,6 +428,7 @@ export default class Simulator extends View {
       case "starting": return p.device ? `Connecting to ${p.device.name}…` : "Starting…";
       case "repairing": return `Repairing input on ${p.device.name}. SpringBoard restarts and apps close.`;
       case "booting": return `Booting ${p.device.name}…`;
+      case "stopping": return `Shutting down ${p.device.name}…`;
       case "shutdown": return `${p.device.name} is shut down. Pick it again to boot it.`;
       case "no-device": return "Pick a device above";
       case "error": return p.message;
@@ -408,11 +444,11 @@ export default class Simulator extends View {
       .on_click((_e, cx) => {
         this.picking = !this.picking;
         cx.notify();
-        if (this.picking) cx.spawn(async (cx) => { this.devices = await listDevices(); cx.notify(); });
+        if (this.picking) cx.spawn(async (cx) => { this.devices = await listDevices(activeMachine()).catch(() => []); cx.notify(); });
       })
       .child(svg(`${ICONS}/circle-check.svg`).size(15).flex_none().text_color(status))
       .child(div().flex_1().min_w(0).truncate().text_center().text_size(13).text_color(device ? t.foreground : t.muted)
-        .child(device ? `${device.name} • ${device.os}` : "Select device"))
+        .child(device ? `${device.name} • ${device.os}${device.machine ? ` • ${device.machine}` : ""}` : "Select device"))
       .child(svg(`${ICONS}/chevrons-up-down.svg`).size(14).flex_none().text_color(t.dim));
   }
 
@@ -455,11 +491,16 @@ export default class Simulator extends View {
 
   toolbar(t) {
     const live = this.phase.kind === "live";
+    const device = this.phase.device;
+    const canStop = device && ["live", "starting", "error", "repairing"].includes(this.phase.kind);
     return h_flex().h(TOOLBAR).flex_none().items_center().justify_end().gap(2)
       .children(BUTTONS.filter((b) => !b.only || b.only === this.phase.device?.platform).map((b) => this.tool(t, b.id, b.icon, b.tip, live, (cx) => {
         const input = this.session?.input;
         if (input) cx.spawn(() => b.press(input));
-      })));
+      })))
+      .child(div().w(1).h(14).mx(4).bg(t.border))
+      .child(this.tool(t, "shutdown", "power", device ? `Shut down ${device.name} (frees its memory${device.machine ? ` on ${device.machine}` : ""})` : "Shut down", canStop,
+        (cx) => cx.spawn((cx) => this.shutdown(device, cx))));
   }
 
   tool(t, id, icon, tip, enabled, action) {

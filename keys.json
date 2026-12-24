@@ -1,7 +1,8 @@
 {
   "layout:bev": {
     "cmd-shift-s": "bev-tabs.herdr-sim",
-    "cmd-shift-e": "bev-tabs.editor"
+    "cmd-shift-e": "bev-tabs.editor",
+    "cmd-alt-w": "bev-tabs.web"
   },
   "mod:bev-editor": {
     "cmd-s": "bev-editor.save",
