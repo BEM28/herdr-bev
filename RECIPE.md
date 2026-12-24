@@ -89,21 +89,36 @@ Fonts: Menlo for code, terminals and labels, and Geist for the interface.
     The target folder is lit lime, a closed folder opens after 0.7s of hovering, and a bar at the bottom says
     "Move name → folder". A folder can't go into itself; a taken name stops with a message.
   - While an editor tab is shown, FILES shows that editor's folder.
-- **SOURCE CONTROL:**
-  - **Commit box:** the branch next to the title, a message box (Enter commits), and a lime ✓ Commit button.
-    It commits what is staged; with nothing staged it commits everything ("Commit All").
-    Its ▾ menu has Commit & Push (retries `push -u origin HEAD` without an upstream), Amend Last Commit and,
-    for a branch with no upstream, Publish Branch (`push -u <remote> <branch>`, origin first; one entry per remote
-    when there are several). With nothing to commit on such a branch the main button becomes Publish Branch, and
-    a cloud icon shows in the title bar.
-  - **Lists:** STAGED CHANGES and CHANGES with counts, status letters (M amber, A/U green, D red struck through)
-    and icons tinted by file type. Hovering shows + (stage), − (unstage) and ↺ (discard); the headers stage,
-    unstage or discard all.
+- **SOURCE CONTROL** (`bev-changes`, with its popups in `bev-changes-menu`): VS Code's Source Control panel.
+  - **Title:** SOURCE CONTROL, the branch (⎇ name ▾ opens Checkout to…), then on the right ⟳ `2↓ 1↑` (Sync:
+    `pull` then `push`) when the branch has an upstream, a cloud (Publish Branch) when it has none, ✓ Commit,
+    Refresh and ⋯ (More Actions).
+  - **Commit box:** a message box (Enter runs the main button) and a lime main button whose face follows the
+    state: Continue Merge/Rebase/… while one is stopped, Commit / Commit All with changes, Publish Branch on an
+    unpublished branch, Sync Changes `2↓ 1↑` when behind or ahead. Its ▾ menu lists every commit variant
+    (Staged, All, & Push, & Sync, Amend ×3, Signed Off, No Verify, Empty, Undo Last Commit, Abort, Publish).
+  - **⋯ menu:** Pull, Push, Fetch, Checkout to…, then submenus Commit, Changes, Pull/Push, Branch, Remote,
+    Stash, Tags, then Show Git Output and Refresh. Items that can't run now are greyed out. Pickers (branches,
+    remotes, stashes, tags) and name prompts are dialogs; destructive steps (force push, delete remote branch or
+    tag, drop stash, reset hard, revert block, remove remote) ask first.
+  - **Lists:** MERGE CHANGES (conflicts, only when there are some), STAGED CHANGES and CHANGES with counts,
+    status letters (M amber, A/U green, D red struck through) and icons tinted by file type. Hovering shows +
+    (stage / mark resolved), − (unstage) and ↺ (discard); the headers stage, unstage or discard all.
+    Right-click a file for its menu.
+  - **Operation bar:** amber, while a merge, rebase, cherry-pick or revert is stopped: conflicts left, Abort,
+    Skip (rebase) and Continue (`git commit --no-edit` for a merge, `git <op> --continue` otherwise).
   - **Discard** always asks first in a red bar. Tracked files go back to their staged or committed version
     (staged changes stay), new files go to the macOS Trash (`git clean` on another machine), and conflicts
     are skipped.
+  - **Diff:** a working-tree or staged diff has + Stage / ↺ Revert (or − Unstage) on every @@ block; they
+    `git apply` that one hunk with the file's header. A conflicted file shows as it is, markers included.
   - **GRAPH:** the last 60 commits with lime dots and ref pills (local lime, remote cyan outline, tags amber).
-    Drag the bar above it to resize (double-click resets). Picking a file shows its diff in place of the graph.
+    Click a commit for its files and their diffs; right-click it for its menu. Drag the bar above it to resize
+    (double-click resets).
+  - **Git:** commands that change something run as `env GIT_TERMINAL_PROMPT=0 GIT_EDITOR=true git …` (never
+    waits on a prompt or an editor) and are logged for Show Git Output. A popup answers through shared
+    `bev-changes.action` with the panel copy's token and folder key, so only the panel that asked acts.
+  - Not a repository: Initialize Repository (`git init`) or Clone Repository… (URL, then a folder picker).
 - **SIMULATOR** (⌘⇧S): `herdr-sim` in the panel. You can pick, boot and use an iOS simulator or Android
   emulator there.
 - **Title click:** the All sessions popup (Claude Code, Codex, Gemini, Pi, OpenCode sessions of the project;
@@ -128,7 +143,7 @@ Fonts: Menlo for code, terminals and labels, and Geist for the interface.
     bev-new-menu, bev-switcher, bev-hotkeys, bev-music, bev-machine-add, bev-worktree, bev-toast, bev-brand,
     bev-files and bev-changes (rewritten as Source Control).
   - bev-agents: Pixel HQ's office mod, kept only for its overlays (the needs-you list).
-  - New: bev-editor, bev-files-menu and bev-sessions.
+  - New: bev-editor, bev-files-menu, bev-changes-menu and bev-sessions.
   - Third party: `herdr-sim` and `herdr-sim-screen` (github.com/wobsoriano/herdr-sim).
 - **Programs:**
   - `git`, `sh`

@@ -38,13 +38,25 @@ files tree with an IDE right-click menu, and the iOS Simulator or Android emulat
   - **Cut**, **Copy** and **Paste** from the same menu (a cut item is dimmed until you paste it; a copy beside a
     taken name becomes "name copy.ext"), or **drag** a file or folder onto another folder to move it.
   - In Flutter projects, also **Open iOS in Xcode** and **Open Android in Android Studio**.
-- **Source Control:**
-  - Switch or create branches, see staged and unstaged changes, and stage or unstage per file.
-  - Commit / Commit & Push / Amend.
-  - **Publish Branch** for a branch that isn't on a remote yet: the main button turns into Publish Branch once
-    there is nothing to commit, and it's also in the ▾ menu and the title bar (`push -u origin <branch>`).
-  - Discard with a confirmation step (new files go to the Trash).
-  - A commit graph with branch pills, which you can resize.
+- **Source Control** (everything in VS Code's Source Control "…" menu):
+  - **Sync Changes:** the title shows ⟳ with what's incoming and outgoing (`2↓ 1↑`); click it, or the main
+    button when there's nothing to commit, to pull and push. A branch that isn't on a remote yet gets
+    **Publish Branch** instead. Auto Fetch (every 3 minutes) is in the menu.
+  - **Commit** with the ▾ menu: Commit Staged, Commit All, Commit & Push, Commit & Sync, Amend, Signed Off,
+    No Verify, Commit Empty and Undo Last Commit (its message goes back in the box).
+  - **… menu:** Pull, Push, Fetch, Checkout to…, and submenus for Commit, Changes, Pull/Push (Pull Rebase, Pull
+    from…, Push to…, Force with lease, Tags, Fetch Prune / All), Branch (Merge, Rebase, Create, Create From,
+    Rename, Delete, Delete Remote, Publish), Remote (Add, Remove), Stash (Stash, Include Untracked, Staged,
+    Apply, Pop, View, Drop, Drop All) and Tags (Create, Delete, Delete Remote, Push), plus Show Git Output.
+  - **Changes:** stage, unstage or discard per file or all at once (discard asks first; new files go to the
+    Trash). In a diff, **Stage / Unstage / Revert** one block at a time. Right-click a file for Open Changes,
+    Open File, Add to .gitignore, Reveal in Finder and Copy Path.
+  - **Conflicts:** a MERGE CHANGES list with Accept Current / Accept Incoming / Mark as Resolved, and a bar with
+    **Continue / Abort** (and Skip for a rebase) while a merge, rebase, cherry-pick or revert is stopped.
+  - **Graph** with branch and tag pills, which you can resize. Click a commit for its files; right-click for
+    Checkout, Create Branch / Tag, Cherry Pick, Revert, Reset (soft, mixed, hard), Copy Hash / Message, and
+    Checkout / Merge / Rebase / Delete for the branches on it.
+  - Not a repository yet? **Initialize Repository** or **Clone Repository…**.
 - **Simulator** (⌘⇧S): pick, boot and use an iOS simulator or Android emulator right in the panel.
 - **All sessions:** click the "Bem Workspaces" title to reopen a past Claude Code, Codex or Gemini session of the
   project.

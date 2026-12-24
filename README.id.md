@@ -39,13 +39,25 @@ FILES dengan menu klik kanan ala IDE, serta iOS Simulator atau Android emulator.
   - **Cut**, **Copy** dan **Paste** dari menu yang sama (item yang di-cut tampil redup sampai di-paste; salinan di
     samping nama yang sudah ada jadi "nama copy.ext"), atau **seret** file/folder ke folder lain untuk memindahkannya.
   - Di project Flutter ada juga **Open iOS in Xcode** dan **Open Android in Android Studio**.
-- **Source Control:**
-  - Pindah atau buat branch, lihat perubahan staged dan unstaged, serta stage atau unstage per file.
-  - Commit / Commit & Push / Amend.
-  - **Publish Branch** untuk branch yang belum ada di remote: tombol utama berubah jadi Publish Branch saat
-    tidak ada yang perlu di-commit, dan juga ada di menu ▾ dan bar judul (`push -u origin <branch>`).
-  - Discard dengan konfirmasi (file baru masuk Trash).
-  - Graph commit dengan pill branch, yang ukurannya bisa diubah.
+- **Source Control** (semua isi menu "…" Source Control VS Code):
+  - **Sync Changes:** judul panel menampilkan ⟳ dengan jumlah commit masuk dan keluar (`2↓ 1↑`). Klik itu, atau
+    tombol utama saat tidak ada yang perlu di-commit, untuk pull lalu push. Branch yang belum ada di remote
+    mendapat **Publish Branch**. Auto Fetch (tiap 3 menit) ada di menu.
+  - **Commit** dengan menu ▾: Commit Staged, Commit All, Commit & Push, Commit & Sync, Amend, Signed Off,
+    No Verify, Commit Empty dan Undo Last Commit (pesannya kembali ke kotak pesan).
+  - **Menu …:** Pull, Push, Fetch, Checkout to…, dan submenu Commit, Changes, Pull/Push (Pull Rebase, Pull from…,
+    Push to…, Force with lease, Tags, Fetch Prune / All), Branch (Merge, Rebase, Create, Create From, Rename,
+    Delete, Delete Remote, Publish), Remote (Add, Remove), Stash (Stash, Include Untracked, Staged, Apply, Pop,
+    View, Drop, Drop All) dan Tags (Create, Delete, Delete Remote, Push), plus Show Git Output.
+  - **Changes:** stage, unstage atau discard per file atau sekaligus (discard selalu bertanya dulu; file baru
+    masuk Trash). Di diff, **Stage / Unstage / Revert** per blok. Klik kanan file untuk Open Changes, Open File,
+    Add to .gitignore, Reveal in Finder dan Copy Path.
+  - **Konflik:** daftar MERGE CHANGES dengan Accept Current / Accept Incoming / Mark as Resolved, dan bar
+    **Continue / Abort** (plus Skip saat rebase) selama merge, rebase, cherry-pick atau revert berhenti.
+  - **Graph** dengan pill branch dan tag, yang ukurannya bisa diubah. Klik commit untuk melihat filenya; klik
+    kanan untuk Checkout, Create Branch / Tag, Cherry Pick, Revert, Reset (soft, mixed, hard), Copy Hash /
+    Message, serta Checkout / Merge / Rebase / Delete untuk branch di commit itu.
+  - Belum jadi repository? **Initialize Repository** atau **Clone Repository…**.
 - **Simulator** (⌘⇧S): pilih, nyalakan dan pakai iOS simulator atau Android emulator langsung di panel.
 - **All sessions:** klik judul "Bem Workspaces" untuk membuka lagi session Claude Code, Codex atau Gemini dari
   project itu.
