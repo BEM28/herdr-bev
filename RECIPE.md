@@ -92,7 +92,10 @@ Fonts: Menlo for code, terminals and labels, and Geist for the interface.
 - **SOURCE CONTROL:**
   - **Commit box:** the branch next to the title, a message box (Enter commits), and a lime ✓ Commit button.
     It commits what is staged; with nothing staged it commits everything ("Commit All").
-    Its ▾ menu has Commit & Push (retries `push -u origin HEAD` without an upstream) and Amend Last Commit.
+    Its ▾ menu has Commit & Push (retries `push -u origin HEAD` without an upstream), Amend Last Commit and,
+    for a branch with no upstream, Publish Branch (`push -u <remote> <branch>`, origin first; one entry per remote
+    when there are several). With nothing to commit on such a branch the main button becomes Publish Branch, and
+    a cloud icon shows in the title bar.
   - **Lists:** STAGED CHANGES and CHANGES with counts, status letters (M amber, A/U green, D red struck through)
     and icons tinted by file type. Hovering shows + (stage), − (unstage) and ↺ (discard); the headers stage,
     unstage or discard all.

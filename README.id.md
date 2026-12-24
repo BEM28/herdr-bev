@@ -42,6 +42,8 @@ FILES dengan menu klik kanan ala IDE, serta iOS Simulator atau Android emulator.
 - **Source Control:**
   - Pindah atau buat branch, lihat perubahan staged dan unstaged, serta stage atau unstage per file.
   - Commit / Commit & Push / Amend.
+  - **Publish Branch** untuk branch yang belum ada di remote: tombol utama berubah jadi Publish Branch saat
+    tidak ada yang perlu di-commit, dan juga ada di menu ▾ dan bar judul (`push -u origin <branch>`).
   - Discard dengan konfirmasi (file baru masuk Trash).
   - Graph commit dengan pill branch, yang ukurannya bisa diubah.
 - **Simulator** (⌘⇧S): pilih, nyalakan dan pakai iOS simulator atau Android emulator langsung di panel.

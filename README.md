@@ -41,6 +41,8 @@ files tree with an IDE right-click menu, and the iOS Simulator or Android emulat
 - **Source Control:**
   - Switch or create branches, see staged and unstaged changes, and stage or unstage per file.
   - Commit / Commit & Push / Amend.
+  - **Publish Branch** for a branch that isn't on a remote yet: the main button turns into Publish Branch once
+    there is nothing to commit, and it's also in the ▾ menu and the title bar (`push -u origin <branch>`).
   - Discard with a confirmation step (new files go to the Trash).
   - A commit graph with branch pills, which you can resize.
 - **Simulator** (⌘⇧S): pick, boot and use an iOS simulator or Android emulator right in the panel.

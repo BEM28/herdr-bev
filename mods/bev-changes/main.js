@@ -1,5 +1,5 @@
 // BEV Source Control: VS Code's Source Control panel in Twicklr colours. A commit box (Commit, Commit & Push,
-// Amend), Staged Changes and Changes with stage / unstage / discard (confirmed first), a commit Graph with branch
+// Amend, Publish Branch), Staged Changes and Changes with stage / unstage / discard (confirmed first), a commit Graph with branch
 // pills, and a file's diff.
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar, v_virtual_list } from "gpui-base";
@@ -173,7 +173,7 @@ export default class Changes extends View {
       this.context = { key: next, on, dirtyAt: 0 }; this.root = null; this.staged = []; this.changes = []; this.commits = []; this.branch = null;
       this.open = null; this.setLines([]); this.message = ""; this.input.set_value(""); this.error = null; this.note = null; this.limited = false;
       this.loading = false; this.menuOpen = false; this.ask = null; this.branchMenu = false; this.branches = null;
-      this.expanded = null; this.details = new Map();
+      this.expanded = null; this.details = new Map(); this.upstream = null; this.remotes = []; this.publishable = false;
     }
     const context = this.context;
     const now = Date.now();
@@ -224,6 +224,14 @@ export default class Changes extends View {
         const br = await git(["branch", "--show-current"]);
         let branch = br.code === 0 ? br.stdout.trim() : "";
         if (!branch && hasHead) branch = (await git(["rev-parse", "--short", "HEAD"])).stdout.trim() + " (detached)";
+        // A branch without an upstream can be published (VS Code's "Publish Branch").
+        let upstream = null, remotes = [];
+        if (hasHead && br.code === 0 && br.stdout.trim()) {
+          const up = await git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]);
+          upstream = up.code === 0 ? up.stdout.trim() || null : null;
+          const rm = await git(["remote"]);
+          remotes = rm.code === 0 ? rm.stdout.split("\n").map((s) => s.trim()).filter(Boolean) : [];
+        }
         let commits = [];
         if (hasHead) {
           const log = await git(["log", "-n", "60", "--topo-order", "--format=%h%x1f%H%x1f%P%x1f%s%x1f%an%x1f%ar%x1f%D%x1e"]);
@@ -235,6 +243,8 @@ export default class Changes extends View {
         }
         if (!this.current(context)) return;
         this.root = root; this.on = on; this.hasHead = hasHead; this.branch = branch || null;
+        this.upstream = upstream; this.remotes = remotes;
+        this.publishable = Boolean(hasHead && br.code === 0 && br.stdout.trim() && !upstream);
         this.staged = staged; this.changes = changes; this.commits = commits; this.limited = entries.length > 1000; this.error = null;
         const list = (o) => (o.staged ? staged : changes);
         if (this.open && !this.open.commit && !list(this.open).some((f) => f.path === this.open.path)) { this.open = null; this.setLines([]); }
@@ -454,6 +464,17 @@ export default class Changes extends View {
     this.run(steps, cx, () => { this.message = ""; this.input.set_value(""); });
   }
 
+  // Publish Branch: push a branch that has no upstream yet and track it (origin, else the only or first remote).
+  publishRemote() { return this.remotes.includes("origin") ? "origin" : this.remotes[0] ?? null; }
+
+  publish(remote, cx) {
+    this.menuOpen = false;
+    if (!this.root || this.busy || this.loading || !this.publishable || this.context?.key !== key()) return;
+    const target = remote ?? this.publishRemote();
+    if (!target) { this.note = "No remote to publish to. Add one first: git remote add origin <url>"; cx.notify(); return; }
+    this.run([["push", "-u", target, this.branch]], cx);
+  }
+
   // ---- branches (VS Code's "Checkout to…") ----
 
   openBranches(cx) {
@@ -650,7 +671,16 @@ export default class Changes extends View {
 
   commitBox(t) {
     const ready = Boolean(this.root && !this.busy && !this.loading);
-    const label = this.busy ? "Working…" : this.staged.length || !this.changes.length ? "Commit" : "Commit All";
+    // Nothing to commit on a branch that isn't on a remote yet: the main button publishes it, as in VS Code.
+    const publishing = this.publishable && !this.staged.length && !this.changes.length;
+    const label = this.busy ? "Working…" : publishing ? "Publish Branch"
+      : this.staged.length || !this.changes.length ? "Commit" : "Commit All";
+    const remote = this.publishRemote();
+    const menu = [["push", "Commit & Push"], ["amend", "Amend Last Commit"]].map(([mode, text]) => [`commit-${mode}`, text, (cx) => this.commit(mode, cx)]);
+    if (this.publishable) {
+      const targets = this.remotes.length > 1 ? this.remotes : [remote];
+      for (const r of targets) menu.push([`publish-${r ?? "none"}`, this.remotes.length > 1 ? `Publish Branch to ${r}` : "Publish Branch", (cx) => this.publish(r, cx)]);
+    }
     return v_flex().flex_none().px(8).pt(2).pb(6).gap(6)
       .child(div().id("commit-message").h(30).px(8).flex().items_center().rounded(6).border_1()
         .border_color(this.typing ? "#a2db36" : t.input).bg(t.background).cursor_text()
@@ -660,9 +690,10 @@ export default class Changes extends View {
         .child(h_flex().id("commit").flex_1().h_full().gap(6).items_center().justify_center()
           .text_size(12.5).font_semibold().text_color(ready ? "#0d1a04" : t.dim)
           .when(ready, (e) => e.cursor_pointer().hover((s) => s.bg("#b0e64a")))
-          .tooltip(this.branch ? `Commit on "${this.branch}"` : "Commit")
-          .on_click((_e, cx) => this.commit("commit", cx))
-          .child(svg(`${ICON}/check.svg`).size(13)).child(label))
+          .tooltip(publishing ? (remote ? `Publish "${this.branch}" to ${remote}` : "Publish Branch (no remote yet)")
+            : this.branch ? `Commit on "${this.branch}"` : "Commit")
+          .on_click((_e, cx) => publishing ? this.publish(null, cx) : this.commit("commit", cx))
+          .child(svg(`${ICON}/${publishing ? "publish" : "check"}.svg`).size(13)).child(label))
         .child(div().w(1).h(18).bg(ready ? "#0d1a0455" : t.border))
         .child(h_flex().id("commit-more").w(28).h_full().items_center().justify_center()
           .text_color(ready ? "#0d1a04" : t.dim)
@@ -671,9 +702,9 @@ export default class Changes extends View {
           .on_click((_e, cx) => { if (ready) { this.menuOpen = !this.menuOpen; cx.notify(); } })
           .child(svg(`${ICON}/chevron-down.svg`).size(12))))
       .when(this.menuOpen, (el) => el.child(v_flex().py(4).rounded(6).border_1().border_color(t.border).bg(t.popover)
-        .children([["push", "Commit & Push"], ["amend", "Amend Last Commit"]].map(([mode, text]) =>
-          div().id(`commit-${mode}`).h(24).px(10).flex().items_center().cursor_pointer().text_size(12).text_color(t.foreground)
-            .hover((s) => s.bg(t.hover)).on_click((_e, cx) => this.commit(mode, cx)).child(text)))));
+        .children(menu.map(([id, text, action]) =>
+          div().id(id).h(24).px(10).flex().items_center().cursor_pointer().text_size(12).text_color(t.foreground)
+            .hover((s) => s.bg(t.hover)).on_click((_e, cx) => action(cx)).child(text)))));
   }
 
   diffView(t) {
@@ -756,6 +787,8 @@ export default class Changes extends View {
           .child(svg(`${ICON}/branch.svg`).size(11).flex_none()).child(div().min_w(0).truncate().child(this.branch ?? "no branch"))
           .child(svg(`${ICON}/chevron-down.svg`).size(10).flex_none())))
         .child(div().flex_1())
+        .when(Boolean(this.root && this.publishable), (e) => e.child(this.icon("publish-top", "publish",
+          this.publishRemote() ? `Publish Branch to ${this.publishRemote()}` : "Publish Branch", (cx) => this.publish(null, cx), t)))
         .child(this.icon("commit-top", "check", "Commit", (cx) => this.commit("commit", cx), t))
         .child(this.icon("refresh", "refresh", "Refresh", (cx) => this.refresh(cx, true), t)))
       .when(!this.root, (el) => el.child(div().p(12).text_size(12).text_color(t.dim)
